@@ -37,8 +37,8 @@ account, through the script in `tools/grassroots-league.gs`.
 **How the flight list works.** Flights start every 10 minutes (5 lifting, 5 changeover; change the gap in Settings).
 Each flight sticks to one lift where possible, with similar kettlebells, and never needs more kettlebells of a weight than
 the host listed (a pair counts as two). Each lifter judges on their own platform two flights after they lift, so their lifts
-are at least four flights apart (rest, judge, rest). Under-16s don't judge, and the first two flights need host judges;
-the sheet says "Host judge" wherever one is needed. The break goes at the host's chosen time, or halfway on a long day.
+are at least four flights apart (rest, judge, rest). The rotation wraps round: the lifters in the last two flights judge
+flights 1 and 2, so everyone judges once per lift. Under-16s don't judge; the sheet says "Host judge" wherever a gap needs covering. The break goes at the host's chosen time, or halfway on a long day.
 
 **Scoring.** IKMF points: reps × the IKMF coefficient for the kettlebell, doubled for two kettlebells. Places at each competition
 are by points within each lift, for women and men. The league tables (women, men) add up each lifter's points, optionally

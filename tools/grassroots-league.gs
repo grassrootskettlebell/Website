@@ -557,13 +557,33 @@ function schedule_(items, o) {
   }
   if (o.end !== null && t - o.gap > o.end) warnings.push('Lifting runs until about ' + hhmm_(t - o.gap) + ', after the planned finish of ' + hhmm_(o.end) + '.');
 
-  // Judges: the lifter from two flights earlier on the same platform
-  var judges = {};
-  for (n = 1; n <= last; n++) for (var q = 1; q <= o.platforms; q++) {
-    if (!grid[n] || !grid[n][q]) continue;
-    var src = grid[n - 2] && grid[n - 2][q], ok = o.judging && src && !(src.age !== '' && src.age < o.judgeAge) && (byWho[src.who] || []).indexOf(n) < 0;
-    judges[n + '|' + q] = ok ? src.name : 'Host judge';
+  // Judges: the lifter from two flights earlier on the same platform. The rotation wraps round, so the lifters in the
+  // last two flights (who'd otherwise have no one to judge) judge flights 1 and 2. Everyone judges once per lift.
+  // Any gaps left are filled by someone free at the time; "Host judge" only if nobody is.
+  var judges = {}, judging = {}, extra = {}, slots = [];
+  function canJudge(src, n) {
+    return src && !(src.age !== '' && src.age < o.judgeAge) && (byWho[src.who] || []).indexOf(n) < 0 && !judging[n + '|' + src.who];
   }
+  function assign(n, q, who) { judges[n + '|' + q] = who ? who.name : 'Host judge'; if (who) judging[n + '|' + who.who] = 1; }
+  for (n = 1; n <= last; n++) for (var q = 1; q <= o.platforms; q++) if (grid[n] && grid[n][q]) slots.push([n, q]);
+  slots.forEach(function (sl) {   // first pass: the rotation
+    var n = sl[0], q = sl[1], from = n - 2 >= 1 ? n - 2 : last + n - 2, row = grid[from] || {}, pick = null;
+    if (!o.judging || from === n) return;
+    if (canJudge(row[q], n)) pick = row[q];
+    else if (from > n) for (var q2 = 1; q2 <= o.platforms && !pick; q2++) if (canJudge(row[q2], n)) pick = row[q2];
+    if (pick) assign(n, q, pick);
+  });
+  slots.forEach(function (sl) {   // second pass: fill the gaps
+    var n = sl[0], q = sl[1], best = null;
+    if (judges[n + '|' + q]) return;
+    if (o.judging) for (var g = last; g >= 1; g--) for (var q3 = 1; q3 <= o.platforms; q3++) {
+      var c = (grid[g] || {})[q3], mine = c ? (byWho[c.who] || []) : [];
+      if (!canJudge(c, n) || mine.indexOf(n - 1) >= 0 || mine.indexOf(n + 1) >= 0) continue;
+      if (!best || (extra[c.who] || 0) < (extra[best.who] || 0)) best = c;
+    }
+    if (best) extra[best.who] = (extra[best.who] || 0) + 1;
+    assign(n, q, best);
+  });
   return { grid: grid, last: last, times: times, breakBefore: breakBefore, breakMin: o.breakAt !== null ? o.breakMin : o.autoBreakMin, judges: judges, warnings: warnings };
 }
 
@@ -650,7 +670,7 @@ function flightList_(c) {
     if (c['Host email']) {
       MailApp.sendEmail(String(c['Host email']).trim(), 'Flight list for ' + c['Name'],
         'Hi,\n\nYour flight list is ready: ' + ss.getUrl() + '\n\n' + items.length + ' lifts in ' + plan.last + ' flights on ' + (+c['Platforms'] || 4) + ' platforms, from ' +
-        hhmm_(plan.times[1]) + '. Each lifter judges on their own platform two flights after their lift; where that isn\'t possible the sheet says "Host judge".\n\n' +
+        hhmm_(plan.times[1]) + '. Each lifter judges on their own platform two flights after their lift; the lifters in the last two flights judge flights 1 and 2. Where that isn\'t possible the sheet says "Host judge".\n\n' +
         'The Running order tab is a printable version, one row per flight, with the kettlebells each flight needs. It updates if you move people in the Flight list.\n\n' +
         'On the day, tick Checked in and Host fee paid, and type each lifter\'s reps; points work themselves out. The Contacts tab has mobile numbers and emergency contacts: please keep it private and don\'t download or forward it.\n\n' +
         'Late entries are added at the bottom, highlighted. When the results are in, email ' + S['Organiser email'] + '.\n\n' + S['Sender name'],
@@ -665,7 +685,7 @@ function flightList_(c) {
 
 function countHostJudges_(plan) {
   var n = Object.keys(plan.judges).filter(function (k) { return plan.judges[k] === 'Host judge'; }).length;
-  return n ? ' The host needs to find judges for ' + n + ' sets (flights 1 and 2 and any gaps).' : '';
+  return n ? ' The host needs to find judges for ' + n + (n === 1 ? ' set' : ' sets') + ' (gaps in the rotation, or lifters too young to judge).' : ' Every set has a lifter judging it.';
 }
 
 function writeRows_(sheet, at, rows) {
