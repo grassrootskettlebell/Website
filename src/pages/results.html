@@ -1,0 +1,30 @@
+<!-- title: Results and league table | Grassroots Kettlebell League
+     desc: The Grassroots Kettlebell League table for the season, and results from every competition.
+     scripts: lists.js results.js
+-->
+<section class="page-head">
+  <div class="wrap">
+    <h1>Results</h1>
+    <p>The season’s league table and every competition’s results. <a href="lifters.html#points">How points work</a>.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="wrap">
+    <div class="filter">
+      <div class="field"><label for="season">Season</label><select id="season"></select></div>
+    </div>
+    <div class="tabs" role="group" aria-label="Show">
+      <button type="button" data-view="female" aria-pressed="true">Women</button>
+      <button type="button" data-view="male" aria-pressed="false">Men</button>
+      <button type="button" data-view="clubs" aria-pressed="false">Clubs</button>
+    </div>
+    <div id="table"><p class="muted">Loading the league table…</p></div>
+  </div>
+</section>
+<section class="section" id="comp-results">
+  <div class="wrap">
+    <h2>Competition results</h2>
+    <div class="filter"><div class="field"><label for="comp">Competition</label><select id="comp"></select></div></div>
+    <div id="results"></div>
+  </div>
+</section>

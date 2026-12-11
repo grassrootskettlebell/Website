@@ -1,0 +1,80 @@
+<!-- title: Enter a competition | Grassroots Kettlebell League
+     desc: Enter a Grassroots Kettlebell League competition: choose your lifts and kettlebells, and see what to pay.
+     scripts: lists.js enter.js
+-->
+<section class="page-head">
+  <div class="wrap">
+    <h1 id="comp-name">Enter a competition</h1>
+    <p id="comp-meta">Loading…</p>
+  </div>
+</section>
+<section class="section">
+  <div class="wrap narrow">
+    <div id="pick" hidden></div>
+    <p class="notice" id="closed" hidden></p>
+
+    <form class="form" id="entry" novalidate hidden>
+      <fieldset>
+        <legend><span class="num">1</span>Your lifts</legend>
+        <p>Each set lasts 5 minutes. Choose up to <span id="max-lifts">3</span>, one from each lift, and the kettlebell weight for each. Not sure what weight? <a href="lifters.html#kettlebells" target="_blank">How to choose</a>.</p>
+        <div class="lift-groups" id="lift-groups"></div>
+        <p class="lift-count" id="lift-count" aria-live="polite"></p>
+      </fieldset>
+
+      <fieldset>
+        <legend><span class="num">2</span>About you</legend>
+        <div class="row">
+          <div class="field"><label for="name">Full name</label><input id="name" type="text" autocomplete="name" required></div>
+          <div class="field"><label for="club">Club <span class="hint">or “None”</span></label><input id="club" type="text" required></div>
+        </div>
+        <div class="row" style="margin-top:.85rem">
+          <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required></div>
+          <div class="field"><label for="mobile">Mobile</label><input id="mobile" type="tel" autocomplete="tel" required></div>
+        </div>
+        <div class="row" style="margin-top:.85rem">
+          <div class="field"><label for="sex">Category</label><select id="sex" required><option value="">Choose…</option><option>Female</option><option>Male</option></select></div>
+          <div class="field"><label for="born">Year of birth</label><input id="born" type="number" inputmode="numeric" min="1920" max="2025" placeholder="e.g. 1988" required></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend><span class="num">3</span>League membership</legend>
+        <p>Everyone who competes is a league member for the season. It’s one small fee a year, separate from the competition’s entry fee. <a href="lifters.html#fees" target="_blank">Why two payments?</a></p>
+        <div class="choices">
+          <label><input type="radio" name="membership" value="join" required> <span id="join-text">Join for the season with this entry</span></label>
+          <label><input type="radio" name="membership" value="have"> <span id="have-text">I’ve already joined this season</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend><span class="num">4</span>Safety and consent</legend>
+        <div class="row">
+          <div class="field"><label for="ice-name">Emergency contact name</label><input id="ice-name" type="text" required></div>
+          <div class="field"><label for="ice-phone">Their phone number</label><input id="ice-phone" type="tel" required></div>
+        </div>
+        <div class="field" id="guardian-row" style="margin-top:.85rem" hidden><label for="guardian">Parent or guardian giving consent <span class="hint">needed for lifters under 18</span></label><input id="guardian" type="text"></div>
+        <div class="choices" style="margin-top:1rem">
+          <label><input type="radio" name="photos" value="yes" required> I’m happy to appear in photos and videos of the day</label>
+          <label><input type="radio" name="photos" value="no"> Please keep me out of photos and videos</label>
+        </div>
+        <div class="field" style="margin-top:1rem"><label for="notes">Anything the host should know? <span class="hint">optional</span></label><textarea id="notes" placeholder="e.g. an access need, or a time you need to leave by"></textarea></div>
+      </fieldset>
+
+      <fieldset>
+        <legend><span class="num">5</span>Check and send</legend>
+        <div class="summary" id="summary"></div>
+        <div class="choices" style="margin-top:1rem">
+          <label><input type="checkbox" id="decl-risk" required> I take part at my own risk, I’m fit to compete, and I’ll follow the judges’ and host’s instructions.</label>
+          <label><input type="checkbox" id="decl-results" required> I agree my name, club and results can be published on this website.</label>
+          <label><input type="checkbox" id="decl-pay" required> I’ll pay what’s due before entries close.</label>
+        </div>
+      </fieldset>
+      <p class="hp" aria-hidden="true"><label>Leave this empty <input type="text" id="website" tabindex="-1" autocomplete="off"></label></p>
+      <p class="form-error" id="error" role="alert" hidden></p>
+      <p><button class="btn" type="submit" id="send">Send my entry</button></p>
+      <p class="small muted">We use your details to run the competition and share them with the host club. See <a href="privacy.html">privacy</a>.</p>
+    </form>
+
+    <div class="done" id="done" tabindex="-1" hidden></div>
+  </div>
+</section>
