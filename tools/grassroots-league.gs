@@ -141,6 +141,7 @@ function setup() {
   ['Lifting starts', 'Lifting ends', 'Break at'].forEach(function (k) { comps.getRange(2, TABS['Competitions'].indexOf(k) + 1, 200, 1).setNumberFormat('@'); });
   comps.getRange(2, col, 200, 1).setDataValidation(SpreadsheetApp.newDataValidation()
     .requireValueInList(['Planned', 'Open', 'Closed', 'Results published', 'Cancelled'], true).build());
+  ['Members', 'Host requests', 'Entry lifts', 'Messages', 'Entries', 'Results'].forEach(function (t) { compact_(ss.getSheetByName(t), TABS[t].length); });
   ss.getSheetByName('Members').getRange(2, TABS['Members'].indexOf('Paid') + 1, 1000, 1).insertCheckboxes();
   ss.getSheetByName('Host requests').getRange(2, TABS['Host requests'].indexOf('Added as competition') + 1, 300, 1).insertCheckboxes();
   ss.getSheetByName('Entry lifts').getRange(2, TABS['Entry lifts'].indexOf('Withdrawn') + 1, 2000, 1).insertCheckboxes();
@@ -225,7 +226,26 @@ function append_(name, list) {
   if (!list.length) return;
   var sh = book_().getSheetByName(name), h = TABS[name];
   var data = list.map(function (o) { return h.map(function (k) { return o[k] === undefined ? '' : o[k]; }); });
-  sh.getRange(sh.getLastRow() + 1, 1, data.length, h.length).setValues(data);
+  sh.getRange(lastRow_(sh) + 1, 1, data.length, h.length).setValues(data);
+}
+// The last row with something in its first two columns. (Google counts empty tick boxes as content,
+// so getLastRow() would put new rows below hundreds of unticked boxes.)
+function lastRow_(sh) {
+  var n = sh.getLastRow(); if (n < 2) return 1;
+  var v = sh.getRange(1, 1, n, 2).getValues();
+  for (var i = n - 1; i >= 1; i--) if (String(v[i][0]).trim() !== '' || String(v[i][1]).trim() !== '') return i + 1;
+  return 1;
+}
+// Move any rows that landed below the tick boxes back up under the others
+function compact_(sh, width) {
+  var n = sh.getLastRow(); if (n < 2) return 0;
+  var rng = sh.getRange(2, 1, n - 1, width), vals = rng.getValues();
+  var keep = vals.filter(function (r) { return String(r[0]).trim() !== '' || String(r[1]).trim() !== ''; });
+  var lastKept = -1; vals.forEach(function (r, i) { if (String(r[0]).trim() !== '' || String(r[1]).trim() !== '') lastKept = i; });
+  if (lastKept === keep.length - 1) return 0;   // already together
+  rng.clearContent();
+  if (keep.length) sh.getRange(2, 1, keep.length, width).setValues(keep);
+  return keep.length;
 }
 function settings_() {
   var s = {};
