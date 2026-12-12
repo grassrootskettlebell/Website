@@ -89,7 +89,7 @@
     return Array.prototype.map.call(document.querySelectorAll('[data-kg]'), function (i) { return +i.value > 0 ? i.getAttribute('data-kg') + 'x' + (+i.value) : ''; }).filter(String).join(', ');
   }
   var grid = $('h-bells');
-  if (grid) [8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46, 48].forEach(function (kg) {
+  if (grid) [2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46, 48].forEach(function (kg) {
     var f = el('div', 'field'), l = el('label', null, kg + 'kg'), i = el('input'); i.type = 'number'; i.min = 0; i.max = 40; i.inputMode = 'numeric';
     i.id = 'kg-' + kg; l.htmlFor = i.id; i.setAttribute('data-kg', kg); i.placeholder = '0'; f.appendChild(l); f.appendChild(i); grid.appendChild(f);
   });
