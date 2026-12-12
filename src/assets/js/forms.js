@@ -12,6 +12,15 @@
       Object.keys(d.coef).map(Number).filter(function (k) { return k <= 32; }).sort(function (a, b) { return a - b; }).forEach(function (k) { h.appendChild(el('td', 'num', k + 'kg')); v.appendChild(el('td', 'num', d.coef[k].toFixed(2))); });
       t.appendChild(h); t.appendChild(v); ct.innerHTML = ''; ct.appendChild(t);
     }
+    var cc = $('c-comp');
+    if (cc) {
+      var today = new Date().toISOString().slice(0, 10);
+      d.competitions.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).forEach(function (c) {
+        cc.appendChild(new Option(c.name + ', ' + G.date(c.date, { month: 'short', year: 'numeric' }) + (c.date > today ? ' (coming up)' : ''), c.name + ' ' + c.date));
+      });
+      cc.appendChild(new Option('An earlier competition', 'An earlier competition'));
+      var want = G.param('c'); if (want) d.competitions.forEach(function (c) { if (c.id === want) cc.value = c.name + ' ' + c.date; });
+    }
     var s = $('season');
     if (s && $('join')) {
       var y = new Date().getFullYear(), m = new Date().getMonth();
@@ -19,6 +28,25 @@
       if (m >= 9) s.value = y + 1;
     }
   }).catch(function () {});
+
+  // Contact form: anonymous hides name and email
+  var anon = $('c-anon');
+  if (anon) {
+    var t = G.param('topic'); if (t) $('c-topic').value = t;
+    anon.addEventListener('change', function () {
+      $('c-who').hidden = anon.checked; $('c-anon-note').hidden = !anon.checked;
+      $('c-email').required = !anon.checked;
+    });
+  }
+  wire('contact', 'c-', function () {
+    var a = $('c-anon').checked;
+    return { action: 'contact', website: $('c-website').value, topic: $('c-topic').value, competition: $('c-comp').value, message: $('c-message').value.trim(),
+             anonymous: a, name: a ? '' : $('c-name').value.trim(), email: a ? '' : $('c-email').value.trim() };
+  }, function (box, out) {
+    var a = $('c-anon').checked;
+    box.appendChild(el('h2', null, 'Thank you'));
+    box.appendChild(el('p', null, a ? 'Your message has been sent anonymously. Thanks for taking the time to tell us.' : 'We’ve got your message and emailed you a copy. We’ll reply as soon as we can.'));
+  });
 
   function check(form) {
     return Array.prototype.filter.call(form.querySelectorAll('[required]'), function (f) { return !String(f.value).trim() || !f.checkValidity(); })[0];

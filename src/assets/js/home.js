@@ -9,15 +9,8 @@
     else box.appendChild(G.compList(next));
     var seasons = Object.keys(d.table || {}).sort().reverse(), lb = document.getElementById('leaders'); lb.innerHTML = '';
     var t = seasons.length ? d.table[seasons[0]] : null;
-    if (!t || !(t.female.length || t.male.length)) { lb.appendChild(el('p', null, 'The table starts with the season’s first results.')); return; }
-    lb.appendChild(el('p', 'muted', seasons[0] + ' season, top 3'));
-    var g = el('div', 'grid');
-    [['Women', t.female], ['Men', t.male], ['Clubs', t.clubs]].forEach(function (x) {
-      if (!x[1].length) return;
-      var box = el('div'); box.appendChild(el('h3', null, x[0]));
-      box.appendChild(x[0] === 'Clubs' ? G.leagueTable(x[1].slice(0, 3), true) : G.leagueTable(x[1].slice(0, 3)));
-      g.appendChild(box);
-    });
-    lb.appendChild(g);
+    if (!t || !t.clubs.length) { lb.appendChild(el('p', null, 'The table starts with the season’s first results.')); return; }
+    lb.appendChild(el('p', 'muted', 'Clubs, ' + seasons[0] + ' season. Tables for each level are on the results page.'));
+    lb.appendChild(G.leagueTable(t.clubs.slice(0, 5), true));
   }).catch(function () { G.failed(document.getElementById('next')); document.getElementById('leaders').innerHTML = ''; });
 })();

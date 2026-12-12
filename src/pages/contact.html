@@ -1,0 +1,45 @@
+<!-- title: Contact and feedback | Grassroots Kettlebell League
+     desc: Get in touch with the Grassroots Kettlebell League, or tell us about your experience of a competition. You can send feedback anonymously.
+     scripts: forms.js
+-->
+<section class="page-head">
+  <div class="wrap">
+    <h1>Contact and feedback</h1>
+    <p>Ask a question, or tell us how a competition went. Good or bad, recent or years ago, we want to hear it, and you can send it anonymously.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="wrap narrow">
+    <form class="form" id="contact" novalidate>
+      <div class="row">
+        <div class="field"><label for="c-topic">What’s it about?</label>
+          <select id="c-topic" required>
+            <option value="">Choose…</option>
+            <option>Feedback about a competition</option>
+            <option>Feedback about the league</option>
+            <option>A question</option>
+            <option>Hosting a competition</option>
+            <option>A correction to results</option>
+            <option>Something else</option>
+          </select></div>
+        <div class="field"><label for="c-comp">Which competition? <span class="hint">optional</span></label>
+          <select id="c-comp"><option value="">Not about one competition</option></select></div>
+      </div>
+      <div class="field" style="margin-top:.85rem"><label for="c-message">Your message</label><textarea id="c-message" rows="7" required></textarea></div>
+
+      <div class="choices" style="margin-top:1rem">
+        <label><input type="checkbox" id="c-anon"> Send anonymously</label>
+      </div>
+      <p class="small muted" id="c-anon-note" hidden>We won’t know who sent it: no name or email address is kept. That also means we can’t reply, so if you’d like an answer, untick this.</p>
+      <div class="row" id="c-who" style="margin-top:.85rem">
+        <div class="field"><label for="c-name">Your name</label><input id="c-name" type="text" autocomplete="name"></div>
+        <div class="field"><label for="c-email">Your email <span class="hint">so we can reply</span></label><input id="c-email" type="email" autocomplete="email" required></div>
+      </div>
+      <p class="hp" aria-hidden="true"><label>Leave this empty <input type="text" id="c-website" tabindex="-1" autocomplete="off"></label></p>
+      <p class="form-error" id="c-error" role="alert" hidden></p>
+      <p style="margin-top:1rem"><button class="btn" type="submit" id="c-send">Send</button></p>
+      <p class="small muted">See <a href="privacy.html">privacy</a> for how we handle messages.</p>
+    </form>
+    <div class="done" id="c-done" tabindex="-1" hidden></div>
+  </div>
+</section>

@@ -47,9 +47,11 @@ var TABS = {
   'Lifts': ['Code', 'Lift', 'Group', 'Minutes', 'Kettlebells', 'Order', 'Active'],
   'Members': ['Received', 'Season', 'Name', 'Email', 'Club', 'Year of birth', 'Sex', 'Fee', 'Reference', 'Paid', 'Notes'],
   'Entries': ['Received', 'Entry ID', 'Comp ID', 'Competition', 'Name', 'Email', 'Mobile', 'Club', 'Sex', 'Year of birth',
-    'Age', 'Lifts', 'League membership', 'Emergency contact', 'Emergency phone', 'Parent or guardian', 'Photos OK', 'Notes'],
-  'Entry lifts': ['Ref', 'Entry ID', 'Comp ID', 'Name', 'Email', 'Club', 'Sex', 'Age', 'Lift code', 'Lift', 'Kettlebell', 'Withdrawn'],
-  'Results': ['Comp ID', 'Competition', 'Date', 'Ref', 'Name', 'Club', 'Sex', 'Lift', 'Kettlebell', 'Reps', 'Coefficient', 'Points', 'Category', 'Place', 'Imported'],
+    'Age', 'Level', 'Lifts', 'League membership', 'Represented England', 'Won Beginner before', 'Level check', 'Emergency contact', 'Emergency phone',
+    'Parent or guardian', 'Photos OK', 'Notes'],
+  'Entry lifts': ['Ref', 'Entry ID', 'Comp ID', 'Name', 'Email', 'Club', 'Sex', 'Age', 'Lift code', 'Lift', 'Kettlebell', 'Withdrawn', 'Level'],
+  'Results': ['Comp ID', 'Competition', 'Date', 'Ref', 'Name', 'Club', 'Sex', 'Lift', 'Kettlebell', 'Reps', 'Coefficient', 'Points', 'Category', 'Place', 'Imported', 'Level'],
+  'Messages': ['Received', 'Topic', 'Competition', 'Anonymous', 'Name', 'Email', 'Message', 'Done'],
   'Host requests': ['Received', 'Club', 'Contact', 'Email', 'Phone', 'Dates', 'Venue and town', 'Platforms', 'Lifting starts', 'Lifting ends',
     'Break at', 'Break minutes', 'Kettlebells', 'Judges', 'Entry fee', 'Notes', 'Added as competition']
 };
@@ -74,7 +76,9 @@ var DEFAULT_SETTINGS = [
   ['Fill capacity to (%)', '90', 'Entries close when this share of the lifting slots is taken, leaving room for the flight list to work.'],
   ['Best competitions counted', '', 'League table: leave blank to add up every competition, or e.g. 3 to count each lifter\'s best 3.'],
   ['Email organiser each entry', 'No', 'Yes or No.'],
-  ['Sender name', 'Grassroots Kettlebell League', 'The name entry emails come from.']
+  ['Sender name', 'Grassroots Kettlebell League', 'The name entry emails come from.'],
+  ['Levels', 'Beginner, Intermediate, Advanced', 'The levels lifters choose from, easiest first. Places and league tables are by level.'],
+  ['Break before Beginner again (days)', '365', 'A Beginner winner can enter Beginner again after this long without a Grassroots result.']
 ];
 
 var SINGLES = '8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32', DOUBLES = '2x8, 2x10, 2x12, 2x14, 2x16, 2x18, 2x20, 2x22, 2x24';
@@ -120,6 +124,7 @@ function setup() {
   ss.getSheetByName('Members').getRange(2, TABS['Members'].indexOf('Paid') + 1, 1000, 1).insertCheckboxes();
   ss.getSheetByName('Host requests').getRange(2, TABS['Host requests'].indexOf('Added as competition') + 1, 300, 1).insertCheckboxes();
   ss.getSheetByName('Entry lifts').getRange(2, TABS['Entry lifts'].indexOf('Withdrawn') + 1, 2000, 1).insertCheckboxes();
+  ss.getSheetByName('Messages').getRange(2, TABS['Messages'].indexOf('Done') + 1, 1000, 1).insertCheckboxes();
   var results = ss.getSheetByName('Results');
   var p = results.getRange('A1:O1').protect().setDescription('Results are filled by Import results');
   p.setWarningOnly(true);
@@ -227,6 +232,7 @@ function capacity_(c, S) {
 function liftsEntered_(id) {
   return rows_('Entry lifts').filter(function (l) { return String(l['Comp ID']) === id && l['Withdrawn'] !== true; }).length;
 }
+function levels_(S) { return String(S['Levels'] || 'Beginner, Intermediate, Advanced').split(/\s*,\s*/).filter(String); }
 function round2_(x) { return Math.round(x * 100) / 100; }
 function points_(reps, bell) {
   var need = bellNeed_(bell); if (!need || !(reps > 0)) return { coef: need ? (COEF[need.kg] || need.kg / 8) : '', points: 0 };
@@ -276,11 +282,11 @@ function publicData_() {
   var published = {}; comps.forEach(function (c) { if (c.results) published[c.id] = 1; });
   var emailOf = {}; rows_('Entry lifts').forEach(function (l) { emailOf[l['Ref']] = String(l['Email']).toLowerCase().trim(); });
   var res = results.filter(function (r) { return published[String(r['Comp ID'])]; }).map(function (r) {
-    return { comp: String(r['Comp ID']), who: emailOf[r['Ref']] || key_(r['Name']), name: String(r['Name']), club: String(r['Club']), sex: String(r['Sex']), lift: String(r['Lift']),
+    return { comp: String(r['Comp ID']), who: emailOf[r['Ref']] || key_(r['Name']), name: String(r['Name']), club: String(r['Club']), sex: String(r['Sex']), lift: String(r['Lift']), level: String(r['Level'] || ''),
              bell: String(r['Kettlebell']), reps: r['Reps'] === '' ? null : +r['Reps'], place: r['Place'] === '' ? null : +r['Place'], points: +r['Points'] || 0 };
   });
   return { league: S['League name'], annualFee: S['Annual fee'], annualFeeCovers: S['Annual fee covers'], hostFeeCovers: S['Host fee covers'],
-           maxLifts: +S['Max lifts per lifter'] || 3, coef: COEF, judging: /^y/i.test(S['Lifters judge']),
+           maxLifts: +S['Max lifts per lifter'] || 3, coef: COEF, levels: levels_(S), judging: /^y/i.test(S['Lifters judge']),
            best: +S['Best competitions counted'] || null, lifts: all, competitions: comps, table: table_(res, S), updated: new Date().toISOString(),
            results: res.map(function (r) { var o = {}; Object.keys(r).forEach(function (k) { if (k !== 'who') o[k] = r[k]; }); return o; }) };   // no emails on the website
 }
@@ -290,9 +296,9 @@ function table_(res, S) {
   var best = +S['Best competitions counted'] || 0, seasons = {};
   var compSeason = {}; rows_('Competitions').forEach(function (c) { compSeason[String(c['ID'])] = season_(c); });
   res.forEach(function (r) {
-    var y = compSeason[r.comp] || '', k = r.who || key_(r.name);
+    var y = compSeason[r.comp] || '', k = (r.who || key_(r.name)) + '|' + (r.level || '');
     var t = seasons[y] = seasons[y] || {};
-    var p = t[k] = t[k] || { name: r.name, club: r.club, sex: r.sex, comps: {}, sets: 0 };
+    var p = t[k] = t[k] || { name: r.name, club: r.club, sex: r.sex, level: r.level || '', comps: {}, sets: 0 };
     p.club = r.club || p.club;
     p.comps[r.comp] = (p.comps[r.comp] || 0) + r.points;
     if (r.reps > 0) p.sets++;
@@ -302,15 +308,21 @@ function table_(res, S) {
     var list = Object.keys(seasons[y]).map(function (k) {
       var p = seasons[y][k], pts = Object.keys(p.comps).map(function (c) { return p.comps[c]; }).sort(function (a, b) { return b - a; });
       var counted = best ? pts.slice(0, best) : pts;
-      return { name: p.name, club: p.club, sex: p.sex, comps: pts.length, sets: p.sets, points: round2_(counted.reduce(function (a, b) { return a + b; }, 0)) };
+      return { name: p.name, club: p.club, sex: p.sex, level: p.level, comps: pts.length, sets: p.sets, points: round2_(counted.reduce(function (a, b) { return a + b; }, 0)) };
     }).sort(function (a, b) { return b.points - a.points || a.name.localeCompare(b.name); });
     function ranked(l) { var place = 0, last = null; l.forEach(function (p, i) { if (p.points !== last) { place = i + 1; last = p.points; } p.place = place; }); return l; }
     // Clubs: every lifter's points added together, from every competition
     var clubs = {};
-    list.forEach(function (p) { var c = p.club || 'No club'; (clubs[c] = clubs[c] || { club: c, lifters: 0, points: 0 }); clubs[c].lifters++; });
+    var counted = {};
+    list.forEach(function (p) { var c = p.club || 'No club'; (clubs[c] = clubs[c] || { club: c, lifters: 0, points: 0 }); if (!counted[c + '|' + p.name]) { counted[c + '|' + p.name] = 1; clubs[c].lifters++; } });
     res.forEach(function (r) { if ((compSeason[r.comp] || '') == y && r.points) { var c = r.club || 'No club'; if (clubs[c]) clubs[c].points = round2_(clubs[c].points + r.points); } });
-    out[y] = { female: ranked(list.filter(function (p) { return p.sex === 'Female'; })), male: ranked(list.filter(function (p) { return p.sex === 'Male'; })),
-               clubs: Object.keys(clubs).map(function (c) { return clubs[c]; }).sort(function (a, b) { return b.points - a.points; }) };
+    // A table for each level, women and men separately (a lifter who changes level appears in each)
+    var levels = {};
+    levels_(S).concat(['']).forEach(function (lv) {
+      var mine = list.filter(function (p) { return p.level === lv; });
+      if (mine.length) levels[lv || 'No level'] = { female: ranked(mine.filter(function (p) { return p.sex === 'Female'; })), male: ranked(mine.filter(function (p) { return p.sex === 'Male'; })) };
+    });
+    out[y] = { levels: levels, clubs: Object.keys(clubs).map(function (c) { return clubs[c]; }).sort(function (a, b) { return b.points - a.points; }) };
   });
   return out;
 }
@@ -324,7 +336,7 @@ function doPost(e) {
   var lock = LockService.getScriptLock();
   lock.waitLock(25000);
   try {
-    var out = p.action === 'member' ? member_(p) : p.action === 'host' ? hostRequest_(p) : entry_(p);
+    var out = p.action === 'member' ? member_(p) : p.action === 'host' ? hostRequest_(p) : p.action === 'contact' ? contact_(p) : entry_(p);
     CacheService.getScriptCache().remove('public');
     return json_(out);
   } catch (err) {
@@ -353,6 +365,28 @@ function payText_(pay) {
               : pay.link ? '   Pay here: ' + pay.link : '   ' + pay.details + (pay.reference ? '\n   Reference: ' + pay.reference : ''));
 }
 
+// What the browser gets back: no bank details, which only go by email to the address given, so a bot can't harvest them
+function public_(pay) {
+  var o = { to: pay.to, what: pay.what, amount: pay.amount, why: pay.why, reference: pay.reference };
+  if (pay.link) o.link = pay.link; else o.details = 'Bank details are in your confirmation email.';
+  return o;
+}
+
+// Has this lifter won a Beginner category? Looks at published and imported results.
+function beginnerWin_(email, name, beginner) {
+  email = String(email).toLowerCase().trim();
+  var refs = {}; rows_('Entry lifts').forEach(function (l) { if (String(l['Email']).toLowerCase().trim() === email || key_(l['Name']) === key_(name)) refs[l['Ref']] = 1; });
+  var win = null, lastResult = null;
+  rows_('Results').forEach(function (r) {
+    if (!refs[r['Ref']]) return;
+    var d = r['Date'] instanceof Date ? r['Date'] : null;
+    if (d && (!lastResult || d > lastResult)) lastResult = d;
+    if (String(r['Level']) === beginner && +r['Place'] === 1 && (!win || (d && d > win.date))) win = { comp: String(r['Competition']), date: d };
+  });
+  if (win) win.lastResult = lastResult || win.date;
+  return win;
+}
+
 function member_(p) {
   var S = settings_(), season = +p.season || new Date().getFullYear();
   if (needs_(p, ['name', 'email', 'club', 'sex', 'born']).length) return { ok: false, error: 'Some details are missing. Please check the form.' };
@@ -365,7 +399,24 @@ function member_(p) {
     'Hi ' + clean_(p.name).split(' ')[0] + ',\n\n' + (have ? 'You\'re already registered for the ' + season + ' season. In case you still need to pay:\n\n' : 'Thanks for joining the ' + S['League name'] + ' for ' + season + '.\n\n') +
     payText_(pay) + '\n\nYou only pay this once a season. Each competition also has its own entry fee, paid to the host club when you enter.\n\n' + S['Sender name'],
     { name: S['Sender name'], replyTo: S['Organiser email'] });
-  return { ok: true, already: !!have, pay: [pay] };
+  return { ok: true, already: !!have, pay: [public_(pay)] };
+}
+
+// The contact form. Anonymous messages keep no name or email, and can't be replied to.
+function contact_(p) {
+  var S = settings_(), anon = !!p.anonymous;
+  var msg = clean_(p.message, 4000);
+  if (msg.length < 5) return { ok: false, error: 'Please write your message.' };
+  if (!anon && !emailOk_(p.email)) return { ok: false, error: 'Please give your email address so we can reply, or tick "Send anonymously".' };
+  append_('Messages', [{ 'Received': new Date(), 'Topic': clean_(p.topic, 80), 'Competition': clean_(p.competition, 120), 'Anonymous': anon ? 'Yes' : 'No',
+    'Name': anon ? '' : clean_(p.name), 'Email': anon ? '' : clean_(p.email), 'Message': msg, 'Done': false }]);
+  var opts = anon ? {} : { replyTo: clean_(p.email) };
+  MailApp.sendEmail(S['Organiser email'], (anon ? 'Anonymous ' : '') + (clean_(p.topic, 80) || 'Message') + (p.competition ? ': ' + clean_(p.competition, 120) : ''),
+    (anon ? 'Sent anonymously: no name or email was kept.' : 'From ' + clean_(p.name) + ' <' + clean_(p.email) + '>. Reply to this email to answer.') +
+    '\n\n' + msg + '\n\n' + book_().getUrl(), opts);
+  if (!anon) MailApp.sendEmail(clean_(p.email), 'We got your message', 'Hi ' + (clean_(p.name).split(' ')[0] || 'there') +
+    ',\n\nThanks for getting in touch. We\'ll reply as soon as we can.\n\nYour message:\n' + msg + '\n\n' + S['Sender name'], { name: S['Sender name'], replyTo: S['Organiser email'] });
+  return { ok: true };
 }
 
 function hostRequest_(p) {
@@ -399,6 +450,18 @@ function entry_(p) {
   if (!emailOk_(p.email)) return { ok: false, error: 'Please check your email address.' };
   var age = season - (+p.born);
   if (age < 18 && !String(p.guardian || '').trim()) return { ok: false, error: 'Lifters under 18 need a parent or guardian\'s consent.' };
+
+  // Level: Advanced only for anyone who has represented England; no Beginner after a Beginner win (unless they've had a break)
+  var levels = levels_(S), level = String(p.level || ''), check = [];
+  if (levels.indexOf(level) < 0) return { ok: false, error: 'Please choose your level.' };
+  if (p.england && level !== levels[levels.length - 1]) return { ok: false, error: 'Anyone who has represented England lifts at ' + levels[levels.length - 1] + ' level.' };
+  if (p.wonBeginner === 'yes' && level === levels[0]) return { ok: false, error: 'Lifters who have won at ' + levels[0] + ' level move up to ' + (levels[1] || 'the next level') + '.' };
+  if (level === levels[0]) {
+    var win = beginnerWin_(p.email, p.name, levels[0]);
+    if (win && (now - win.lastResult) / 864e5 < (+S['Break before Beginner again (days)'] || 365))
+      check.push('Won ' + levels[0] + ' at ' + win.comp + ' (' + ymd_(win.date) + ') and last lifted ' + ymd_(win.lastResult));
+  }
+  if (p.wonBeginner === 'break') check.push('Says they won ' + levels[0] + ' before but have had over a year out');
 
   var entries = rows_('Entries').filter(function (e) { return String(e['Comp ID']) === id; });
   var max = +comp['Max lifters'] || 0;
@@ -445,28 +508,34 @@ function entry_(p) {
   while (rows_('Entries').some(function (e) { return e['Entry ID'] === entryId; })) { n++; entryId = id + '-' + ('00' + n).slice(-3); }
   var liftText = chosen.map(function (c) { return c.lift.name + ', ' + c.bell.replace('2x', '2 × '); }).join('\n');
   append_('Entries', [{ 'Received': now, 'Entry ID': entryId, 'Comp ID': id, 'Competition': String(comp['Name']), 'Name': clean_(p.name), 'Email': clean_(p.email),
-    'Mobile': phone_(p.mobile), 'Club': clean_(p.club), 'Sex': clean_(p.sex), 'Year of birth': +p.born, 'Age': age, 'Lifts': liftText,
-    'League membership': membership, 'Emergency contact': clean_(p.emergencyName), 'Emergency phone': phone_(p.emergencyPhone),
+    'Mobile': phone_(p.mobile), 'Club': clean_(p.club), 'Sex': clean_(p.sex), 'Year of birth': +p.born, 'Age': age, 'Level': level, 'Lifts': liftText,
+    'League membership': membership, 'Represented England': p.england ? 'Yes' : 'No',
+    'Won Beginner before': p.wonBeginner === 'yes' ? 'Yes' : p.wonBeginner === 'break' ? 'Yes, then over a year out' : 'No',
+    'Level check': check.join('; '), 'Emergency contact': clean_(p.emergencyName), 'Emergency phone': phone_(p.emergencyPhone),
     'Parent or guardian': clean_(p.guardian), 'Photos OK': p.photos ? 'Yes' : 'NO', 'Notes': clean_(p.notes, 1000) }]);
   append_('Entry lifts', chosen.map(function (c, j) {
     return { 'Ref': entryId + String.fromCharCode(65 + j), 'Entry ID': entryId, 'Comp ID': id, 'Name': clean_(p.name), 'Email': clean_(p.email),
-             'Club': clean_(p.club), 'Sex': clean_(p.sex), 'Age': age, 'Lift code': c.lift.code, 'Lift': c.lift.name, 'Kettlebell': c.bell, 'Withdrawn': false };
+             'Club': clean_(p.club), 'Sex': clean_(p.sex), 'Age': age, 'Lift code': c.lift.code, 'Lift': c.lift.name, 'Kettlebell': c.bell, 'Withdrawn': false, 'Level': level };
   }));
 
   var when = longDate_(comp['Date']) + (hm_(comp['Lifting starts']) ? ', lifting from ' + hm_(comp['Lifting starts']) : '');
   MailApp.sendEmail(clean_(p.email), 'Your entry: ' + comp['Name'] + ', ' + longDate_(comp['Date']),
     'Hi ' + clean_(p.name).split(' ')[0] + ',\n\nYou\'re entered for ' + comp['Name'] + '.\n\nWhen: ' + when + '\nWhere: ' + comp['Venue'] + ', ' + comp['Town'] +
-    '\nHosted by: ' + comp['Host club'] + '\nYour entry number: ' + entryId + '\n\nYour lifts (5 minutes each unless shown):\n' +
+    '\nHosted by: ' + comp['Host club'] + '\nYour entry number: ' + entryId + '\nYour level: ' + level + '\n\nYour lifts (5 minutes each unless shown):\n' +
     chosen.map(function (c) { return '   • ' + c.lift.name + ', ' + c.bell.replace('2x', '2 × ') + (c.lift.minutes !== 5 ? ' (' + c.lift.minutes + ' minutes)' : ''); }).join('\n') +
     '\n\nWHAT TO PAY' + (pays.length > 1 ? ' (two separate payments)' : '') + '\n\n' + pays.map(function (x, k) { return (k + 1) + '. ' + payText_(x); }).join('\n\n') +
     (membership.indexOf('check') >= 0 ? '\n\nYou said you\'re already a league member for ' + season + ', but we couldn\'t find you under this email address. We\'ll check and be in touch if needed.' : '') +
     (/^y/i.test(S['Lifters judge']) ? '\n\nJUDGING: everyone helps. You\'ll judge on your own platform two flights after each of your lifts. Don\'t worry if you haven\'t judged before: the head judge will brief everyone.' : '') +
     '\n\nThe host will send flight times nearer the day. To change or withdraw your entry, reply to this email.\n\n' + S['Sender name'],
     { name: S['Sender name'], replyTo: comp['Host email'] ? String(comp['Host email']) : S['Organiser email'] });
+  if (check.length)
+    MailApp.sendEmail(S['Organiser email'], 'Check level: ' + clean_(p.name) + ', ' + level + ' at ' + comp['Name'],
+      clean_(p.name) + ' (' + clean_(p.club) + ') has entered ' + level + ' at ' + comp['Name'] + ' (entry ' + entryId + ').\n\n' + check.join('\n') +
+      '\n\nIf they should move up, change Level in the Entries and Entry lifts tabs and let them know.\n\n' + book_().getUrl());
   if (/^y/i.test(S['Email organiser each entry']))
     MailApp.sendEmail(S['Organiser email'], 'Entry ' + entryId + ': ' + clean_(p.name) + ' (' + comp['Name'] + ')', liftText + '\nMembership: ' + membership + '\n\n' + book_().getUrl());
 
-  return { ok: true, entryId: entryId, membership: membership, pay: pays };
+  return { ok: true, entryId: entryId, membership: membership, level: level, pay: pays.map(public_) };
 }
 
 // ---------------------------------------------------------------- host requests become competitions
@@ -489,7 +558,7 @@ function menuFromHostRequest() {
 
 // ---------------------------------------------------------------- flight lists
 
-var FL_HEAD = ['Ref', 'Flight', 'Platform', 'Start time', 'Lifter', 'Club', 'Sex', 'Lift', 'Kettlebell', 'Judge', 'Checked in', 'Host fee paid', 'Reps', 'Points', 'Notes'];
+var FL_HEAD = ['Ref', 'Flight', 'Platform', 'Start time', 'Lifter', 'Club', 'Sex', 'Lift', 'Kettlebell', 'Judge', 'Checked in', 'Host fee paid', 'Reps', 'Points', 'Notes', 'Level'];
 var FL_EDITABLE = ['Flight', 'Platform', 'Start time', 'Judge', 'Checked in', 'Host fee paid', 'Reps', 'Notes'];
 var FL_TOP = 5;   // the table's header row; rows above hold the title and instructions
 var FL_ROWS = 400;
@@ -525,7 +594,7 @@ function schedule_(items, o) {
   }
   (o.fixed || []).forEach(function (x) { if (x.flight && x.platform) place(x, x.flight, x.platform); });
   var queue = items.slice().sort(function (a, b) {
-    return a.order - b.order || String(a.sex).localeCompare(String(b.sex)) || bellNum_(a.bell) - bellNum_(b.bell) || String(a.name).localeCompare(String(b.name));
+    return a.order - b.order || (a.levelIdx || 0) - (b.levelIdx || 0) || String(a.sex).localeCompare(String(b.sex)) || bellNum_(a.bell) - bellNum_(b.bell) || String(a.name).localeCompare(String(b.name));
   });
   queue.forEach(function (it) {
     var b = bellNeed_(it.bell);
@@ -596,12 +665,12 @@ function options_(c, S) {
 }
 
 function liftItems_(id) {
-  var order = {}, mins = {};
+  var order = {}, mins = {}, lv = levels_(settings_());
   lifts_().forEach(function (l, i) { order[l.code] = i; mins[l.code] = l.minutes; });
   return rows_('Entry lifts').filter(function (l) { return String(l['Comp ID']) === id && l['Withdrawn'] !== true; }).map(function (l) {
     return { ref: String(l['Ref']), who: String(l['Email']).toLowerCase().trim() + '|' + key_(l['Name']), name: String(l['Name']), club: String(l['Club']),
              sex: String(l['Sex']), age: l['Age'] === '' ? '' : +l['Age'], code: String(l['Lift code']), lift: String(l['Lift']),
-             order: order[l['Lift code']] || 0, bell: String(l['Kettlebell']), minutes: mins[l['Lift code']] || 5 };
+             order: order[l['Lift code']] || 0, bell: String(l['Kettlebell']), minutes: mins[l['Lift code']] || 5, level: String(l['Level'] || ''), levelIdx: lv.indexOf(String(l['Level'])) };
   });
 }
 
@@ -634,7 +703,7 @@ function hostSheet_(c) {
 function row_(it, plan, late) {
   var b = bellNeed_(it.bell), coef = b ? (COEF[b.kg] || b.kg / 8) * b.n : 0;
   return [it.ref, it.flight, it.platform, hhmm_(plan.times[it.flight]), it.name, it.club, it.sex, it.lift, String(it.bell).replace('2x', '2 × '),
-          plan.judges[it.flight + '|' + it.platform] || '', false, false, '', coef, late ? 'Late entry' : ''];
+          plan.judges[it.flight + '|' + it.platform] || '', false, false, '', coef, late ? 'Late entry' : '', it.level || ''];
 }
 
 function flightList_(c) {
@@ -652,7 +721,7 @@ function flightList_(c) {
   var rows = [];
   items.sort(function (a, b) { return a.flight - b.flight || a.platform - b.platform; }).forEach(function (it) {
     if (plan.breakBefore && it.flight === plan.breakBefore && !rows.breakDone) {
-      rows.push(['', '', '', hhmm_(plan.times[plan.breakBefore] - plan.breakMin), 'Break (' + plan.breakMin + ' minutes)', '', '', '', '', '', '', '', '', '', '']);
+      rows.push(['', '', '', hhmm_(plan.times[plan.breakBefore] - plan.breakMin), 'Break (' + plan.breakMin + ' minutes)', '', '', '', '', '', '', '', '', '', '', '']);
       rows.breakDone = true;
     }
     rows.push(row_(it, plan, false));
@@ -813,7 +882,8 @@ function importResults_(c) {
     var reps = r[R];
     if (reps !== '' && (isNaN(+reps) || +reps < 0 || Math.floor(+reps) !== +reps)) { problems.push('Row ' + (FL_TOP + 1 + i) + ' (' + l['Name'] + '): reps "' + reps + '" isn\'t a whole number'); return; }
     res.push({ 'Comp ID': id, 'Competition': String(c['Name']), 'Date': c['Date'], 'Ref': ref, 'Name': l['Name'], 'Club': l['Club'], 'Sex': l['Sex'],
-               'Lift': l['Lift'], 'Kettlebell': String(l['Kettlebell']).replace('2x', '2 × '), 'Reps': reps === '' ? '' : +reps, 'Imported': now, _bell: String(l['Kettlebell']) });
+               'Lift': l['Lift'], 'Kettlebell': String(l['Kettlebell']).replace('2x', '2 × '), 'Reps': reps === '' ? '' : +reps, 'Imported': now, _bell: String(l['Kettlebell']),
+               'Level': String(l['Level'] || '') });
   });
   if (problems.length) return 'Nothing imported. Please fix these in the host\'s sheet, then import again:\n\n' + problems.join('\n');
   score_(res);
@@ -833,7 +903,7 @@ function score_(res) {
   res.forEach(function (r) {
     var pts = points_(r['Reps'] === '' ? 0 : +r['Reps'], r._bell || String(r['Kettlebell']).replace('2 × ', '2x'));
     r['Coefficient'] = pts.coef; r['Points'] = pts.points;
-    r['Category'] = r['Lift'] + ', ' + r['Sex'];
+    r['Category'] = r['Lift'] + ', ' + r['Sex'] + (r['Level'] ? ', ' + r['Level'] : '');
     (cats[r['Category']] = cats[r['Category']] || []).push(r);
   });
   Object.keys(cats).forEach(function (k) {

@@ -18,6 +18,7 @@
   color-scheme: light;
 }
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1.0625rem/1.6 var(--body); }
 img { max-width: 100%; height: auto; }
@@ -219,3 +220,5 @@ fieldset.sub-set legend { font-size: 1.1rem; padding-top: 1rem; }
 .news-date { font-size: 0.85rem; font-weight: 700; color: var(--green-dark); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.25rem; }
 .post + .post { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--line); }
 .news-photo { margin: 0.75rem 0 1rem; }
+.lift-options label.is-off { opacity: 0.45; cursor: not-allowed; }
+.tabs[hidden] { display: none; }

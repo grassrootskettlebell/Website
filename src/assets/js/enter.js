@@ -65,8 +65,22 @@
       groups.push(grp);
       $('lift-groups').appendChild(box);
     });
+    // Levels: Advanced only for anyone who has represented England; no Beginner after a Beginner win
+    var lv = D.levels || ['Beginner', 'Intermediate', 'Advanced'];
+    lv.forEach(function (name) { var r = radio('level', name, name); r.querySelector('input').required = true; $('levels').appendChild(r); });
+    function levels() {
+      var eng = $('england').checked, won = (document.querySelector('input[name="won"]:checked') || {}).value;
+      document.querySelectorAll('input[name="level"]').forEach(function (r, i) {
+        var off = (eng && i < lv.length - 1) || (won === 'yes' && i === 0);
+        r.disabled = off; r.parentNode.classList.toggle('is-off', off); if (off && r.checked) r.checked = false;
+      });
+      $('level-note').textContent = eng ? 'Anyone who has represented England lifts at ' + lv[lv.length - 1] + '.' :
+        won === 'yes' ? 'Beginner winners move up to ' + (lv[1] || 'the next level') + '.' : won === 'break' ? 'After more than a year away you can choose ' + lv[0] + ' again.' : '';
+    }
+    $('england').addEventListener('change', levels);
+    document.querySelectorAll('input[name="won"]').forEach(function (r) { r.addEventListener('change', levels); });
     ['born', 'sex'].forEach(function (id) { $(id).addEventListener('input', update); });
-    document.querySelectorAll('input[name="membership"]').forEach(function (r) { r.addEventListener('change', update); });
+    document.querySelectorAll('input[name="membership"], input[name="level"]').forEach(function (r) { r.addEventListener('change', update); });
     $('entry').addEventListener('submit', send);
     update();
   }
@@ -84,6 +98,8 @@
     var young = $('born').value.length === 4 && age < 18;
     $('guardian-row').hidden = !young; $('guardian').required = young;
     var s = $('summary'); s.innerHTML = '';
+    var lvl = document.querySelector('input[name="level"]:checked');
+    if (lvl) { var lp = el('p', null, ''); lp.style.margin = '0 0 .5rem'; lp.appendChild(el('strong', null, 'Level: ')); lp.appendChild(document.createTextNode(lvl.value)); s.appendChild(lp); }
     s.appendChild(el('strong', null, 'Your lifts'));
     var ul = el('ul');
     if (!n) ul.appendChild(el('li', null, 'None chosen yet'));
@@ -116,7 +132,7 @@
       return !String(f.value).trim() || !f.checkValidity();
     })[0];
     if (bad) {
-      var what = bad.type === 'checkbox' ? 'Please tick each box in “Check and send”.' : bad.type === 'radio' ? (bad.name === 'photos' ? 'Please choose an option for photos.' : 'Please choose an option for league membership.')
+      var what = bad.type === 'checkbox' ? 'Please tick each box in “Check and send”.' : bad.type === 'radio' ? ({ photos: 'Please choose an option for photos.', won: 'Please say whether you’ve won at Beginner level.', level: 'Please choose your level.' }[bad.name] || 'Please choose an option for league membership.')
         : 'Please check: ' + ((form.querySelector('label[for="' + bad.id + '"]') || {}).textContent || 'this field').replace(/\s+/g, ' ').trim();
       return fail(what, bad);
     }
@@ -124,7 +140,8 @@
     G.send({
       action: 'entry', comp: comp.id, website: $('website').value,
       name: $('name').value.trim(), club: $('club').value.trim(), email: $('email').value.trim(), mobile: $('mobile').value.trim(),
-      sex: $('sex').value, born: +$('born').value, membership: form.querySelector('input[name="membership"]:checked').value,
+      sex: $('sex').value, born: +$('born').value, level: form.querySelector('input[name="level"]:checked').value, england: $('england').checked,
+      wonBeginner: form.querySelector('input[name="won"]:checked').value, membership: form.querySelector('input[name="membership"]:checked').value,
       emergencyName: $('ice-name').value.trim(), emergencyPhone: $('ice-phone').value.trim(), guardian: $('guardian').value.trim(),
       photos: form.querySelector('input[name="photos"]:checked').value === 'yes', notes: $('notes').value.trim(),
       lifts: picks.map(function (g) { return { code: g.code, bell: g.select.value }; })
@@ -132,7 +149,7 @@
       form.hidden = true;
       var box = $('done'); box.hidden = false;
       box.appendChild(el('h2', null, 'You’re entered'));
-      box.appendChild(el('p', null, 'Your entry number is ' + out.entryId + '. We’ve emailed you a copy with everything below. If it hasn’t arrived in a few minutes, check your spam folder.'));
+      box.appendChild(el('p', null, 'Your entry number is ' + out.entryId + ', at ' + out.level + ' level. We’ve emailed you a copy with everything below. If it hasn’t arrived in a few minutes, check your spam folder.'));
       box.appendChild(el('h3', null, out.pay.length > 1 ? 'Now make two payments' : 'Now pay your entry fee'));
       if (out.pay.length > 1) box.appendChild(el('p', 'muted', 'They go to different places: the entry fee to the host club for the day itself, and the league fee once a season to run the league.'));
       G.payments(box, out.pay);

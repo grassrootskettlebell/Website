@@ -19,7 +19,7 @@ SRC, CONTENT, OUT = ROOT / 'src', ROOT / 'content', ROOT / '_site'
 PHOTO_DIR = CONTENT / 'photos'
 NEWS_DIR = CONTENT / 'news'
 NAV = [('index.html', 'Home'), ('competitions.html', 'Competitions'), ('results.html', 'Results'), ('news.html', 'News'),
-('lifters.html', 'For lifters'), ('hosts.html', 'For hosts'), ('join.html', 'Join the league')]
+('lifters.html', 'For lifters'), ('hosts.html', 'For hosts'), ('join.html', 'Join the league'), ('contact.html', 'Contact')]
 IMG_EXT = {'.jpg', '.jpeg', '.png', '.webp'}
 warnings = []
 

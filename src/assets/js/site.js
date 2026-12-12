@@ -12,7 +12,6 @@
   var here = location.pathname.split('/').pop() || 'index.html';
   document.querySelectorAll('#nav a').forEach(function (a) { if (a.getAttribute('href') === here) a.setAttribute('aria-current', 'page'); });
   // Email and Facebook links from config
-  document.querySelectorAll('[data-email]').forEach(function (a) { a.href = 'mailto:' + C.email; if (!a.textContent.trim()) a.textContent = C.email; });
   document.querySelectorAll('[data-facebook]').forEach(function (a) { a.href = C.facebook; });
   var y = document.getElementById('year'); if (y) y.textContent = new Date().getFullYear();
 
@@ -48,8 +47,8 @@
   };
   GKL.failed = function (box) {
     box.innerHTML = '';
-    var p = GKL.el('p', 'notice', 'Sorry, the league information didn’t load. Please refresh the page, or email ');
-    var a = GKL.el('a', null, C.email); a.href = 'mailto:' + C.email; p.appendChild(a); p.appendChild(document.createTextNode('.'));
+    var p = GKL.el('p', 'notice', 'Sorry, the league information didn’t load. Please refresh the page, or ');
+    var a = GKL.el('a', null, 'let us know'); a.href = 'contact.html'; p.appendChild(a); p.appendChild(document.createTextNode('.'));
     box.appendChild(p);
   };
   // Send a form to the Google Sheet. Plain text body, so the browser doesn't need a CORS pre-flight.

@@ -38,7 +38,24 @@
       </fieldset>
 
       <fieldset>
-        <legend><span class="num">3</span>League membership</legend>
+        <legend><span class="num">3</span>Your level</legend>
+        <p>You lift at one level for the whole competition, and you’re placed against lifters at the same level. <a href="lifters.html#levels" target="_blank">About the levels</a>.</p>
+        <div class="choices">
+          <label><input type="checkbox" id="england"> I’ve represented England at an international kettlebell competition</label>
+        </div>
+        <p class="label" style="margin:1rem 0 .4rem;font-weight:700">Have you won at Beginner level at a Grassroots competition?</p>
+        <div class="choices">
+          <label><input type="radio" name="won" value="no" required> No</label>
+          <label><input type="radio" name="won" value="yes"> Yes</label>
+          <label><input type="radio" name="won" value="break"> Yes, but I’ve had more than a year away from the sport since</label>
+        </div>
+        <p class="label" style="margin:1rem 0 .4rem;font-weight:700">Your level</p>
+        <div class="lift-options" id="levels"></div>
+        <p class="small muted" id="level-note" aria-live="polite"></p>
+      </fieldset>
+
+      <fieldset>
+        <legend><span class="num">4</span>League membership</legend>
         <p>Everyone who competes is a league member for the season. It’s one small fee a year, separate from the competition’s entry fee. <a href="lifters.html#fees" target="_blank">Why two payments?</a></p>
         <div class="choices">
           <label><input type="radio" name="membership" value="join" required> <span id="join-text">Join for the season with this entry</span></label>
@@ -47,7 +64,7 @@
       </fieldset>
 
       <fieldset>
-        <legend><span class="num">4</span>Safety and consent</legend>
+        <legend><span class="num">5</span>Safety and consent</legend>
         <div class="row">
           <div class="field"><label for="ice-name">Emergency contact name</label><input id="ice-name" type="text" required></div>
           <div class="field"><label for="ice-phone">Their phone number</label><input id="ice-phone" type="tel" required></div>
@@ -61,10 +78,11 @@
       </fieldset>
 
       <fieldset>
-        <legend><span class="num">5</span>Check and send</legend>
+        <legend><span class="num">6</span>Check and send</legend>
         <div class="summary" id="summary"></div>
         <div class="choices" style="margin-top:1rem">
           <label><input type="checkbox" id="decl-risk" required> I take part at my own risk, I’m fit to compete, and I’ll follow the judges’ and host’s instructions.</label>
+          <label><input type="checkbox" id="decl-level" required> What I’ve said about my level is true. If it isn’t, my results may not count.</label>
           <label><input type="checkbox" id="decl-results" required> I agree my name, club and results can be published on this website.</label>
           <label><input type="checkbox" id="decl-pay" required> I’ll pay what’s due before entries close.</label>
         </div>

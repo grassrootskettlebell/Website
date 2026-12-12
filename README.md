@@ -40,13 +40,16 @@ the host listed (a pair counts as two). Each lifter judges on their own platform
 are at least four flights apart (rest, judge, rest). The rotation wraps round: the lifters in the last two flights judge
 flights 1 and 2, so everyone judges once per lift. Under-16s don't judge; the sheet says "Host judge" wherever a gap needs covering. The break goes at the host's chosen time, or halfway on a long day.
 
-**Scoring.** IKMF points: reps × the IKMF coefficient for the kettlebell, doubled for two kettlebells. Places at each competition
-are by points within each lift, for women and men. The league tables (women, men) add up each lifter's points, optionally
-just their best few competitions (Settings); the club table adds up every member's points.
+**Scoring.** IKMF points: reps × the IKMF coefficient for the kettlebell, doubled for double jerk and double long cycle. Places at each
+competition are by points within each lift, level and sex. The league tables (one per level, women and men) add up each lifter's points,
+optionally just their best few competitions (Settings); the club table adds up every member's points.
 
 - **Changing a lifter's lift or kettlebell:** edit their row in **Entry lifts**, then rebuild (before the day) or edit the host's sheet yourself (you own it).
 - **Withdrawals:** tick **Withdrawn** in **Entry lifts**.
 - **Changing the lifts on offer:** edit the **Lifts** tab (code, name, group, minutes, kettlebell weights, order, Active). One lift per Group per lifter. A competition can offer only some lifts: list their codes in its **Lifts offered** column.
+- **Levels:** Beginner, Intermediate and Advanced (Settings › Levels). Lifters choose one level per competition. Anyone who says they've represented England can only choose Advanced; anyone who says they've won Beginner can't choose it. The **Level check** column in **Entries** (and an email to you) flags anyone entering Beginner whose Grassroots results show a Beginner win without a year's break. To move someone up, change **Level** in both **Entries** and **Entry lifts**.
+- **Messages:** the contact form adds rows to the **Messages** tab and emails you. Anonymous messages keep no name or email. Tick **Done** when dealt with.
+- **Bank details** are only ever sent by email to the address the lifter gives, never shown on the website or returned to the browser, so a bot filling in forms can't collect them.
 - **Photos and news:** see `content/README.md`.
 
 ## Files
