@@ -24,6 +24,7 @@
     if (cc) {
       var today = new Date().toISOString().slice(0, 10);
       d.competitions.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).forEach(function (c) {
+        if (!c.date) return;
         cc.appendChild(new Option(c.name + ', ' + G.date(c.date, { month: 'short', year: 'numeric' }) + (c.date > today ? ' (coming up)' : ''), c.name + ' ' + c.date));
       });
       cc.appendChild(new Option('An earlier competition', 'An earlier competition'));

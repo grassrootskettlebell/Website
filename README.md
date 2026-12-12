@@ -6,19 +6,44 @@ account, through the script in `tools/grassroots-league.gs`.
 
 ## Setting it up (once)
 
-**1. The Google Sheet**
-1. Signed in as grassrootskettlebell@gmail.com, create a Google Sheet called "Grassroots League".
-2. Extensions › Apps Script. Delete what's there, paste in all of `tools/grassroots-league.gs`, save.
-3. Choose `setup` at the top and click Run. Approve the permissions. Reload the sheet: you'll see the tabs and a **Grassroots** menu.
-4. Fill in the **Settings** tab: the annual fee, the league bank details (they're only ever sent by email), points.
-5. Deploy › New deployment › Web app. Execute as: Me. Who has access: Anyone. Deploy, and copy the URL (ends in `/exec`).
+**A. Make the Google Sheet** (about 10 minutes)
+1. Sign in to Google as **grassrootskettlebell@gmail.com**. A separate Chrome profile or a private window stops it mixing with your own account.
+2. Go to sheets.google.com and start a **Blank spreadsheet**. Name it **Grassroots League**.
+3. In the sheet: **Extensions › Apps Script**. A code editor opens in a new tab.
+4. Delete the few lines already there. On GitHub, open `tools/grassroots-league.gs`, click the **Copy raw file** button (two overlapping squares), and paste it into the editor. Click the **Save** icon. Name the project "Grassroots League" if asked.
+5. In the toolbar's function menu, choose **setup**, then click **Run**.
+6. Google asks for permission: **Review permissions**, choose grassrootskettlebell@gmail.com, then on "Google hasn't verified this app" click **Advanced › Go to Grassroots League (unsafe)** › **Allow**. This is normal for a script you've written yourself: it only gets access to this account's sheets, Drive and email.
+7. Go back to the sheet tab and reload it. You'll see the tabs (Settings, Competitions, Lifts, Members, Entries…) and a **Grassroots** menu.
 
-**2. The website**
-1. Create a GitHub account for the league (or use yours) and a new public repository, e.g. `grassroots`.
-2. Upload everything in this folder (Add file › Upload files), keeping the folders, including `.github`.
-3. Settings › Pages › Source: **GitHub Actions**. The site builds and appears at `https://<account>.github.io/grassroots/` within a few minutes.
-4. Edit `src/assets/js/config.js` and paste the web app URL into `scriptUrl`. Until then the site shows sample data.
-5. Optional: a domain (about £10 a year) can be pointed at GitHub Pages later.
+**B. Fill in the Settings tab.** Only change the Value column:
+- **Annual fee**, e.g. £10, and the two "covers" lines, which explain the two payments to lifters.
+- **League account name**, **League sort code**, **League account number**: Winchester Kettlebell Club's details. These only ever go out in emails.
+- **Membership reference**: what lifters put on the bank transfer (max 18 characters).
+- Check **Organiser email** is grassrootskettlebell@gmail.com. Leave the rest for now.
+
+**C. Tidy the other tabs**
+- **Competitions** has an example row (WIN27). Delete the row, or overwrite it with a real competition and keep **Status** as `Planned` until the date is fixed.
+- **Lifts** has the eight lifts and their score factors. Check them.
+
+**D. Put the sheet online** (the website talks to this)
+1. Back in the Apps Script tab: **Deploy › New deployment**.
+2. Click the gear next to "Select type" and choose **Web app**.
+3. Description: "Website". **Execute as: Me**. **Who has access: Anyone**. Click **Deploy** (approve permissions again if asked).
+4. Copy the **Web app URL** (ends in `/exec`).
+
+**E. Connect the website**
+1. On GitHub, open `src/assets/js/config.js` and click the pencil.
+2. Paste the URL between the quotes of `scriptUrl: ''`, so it reads `scriptUrl: 'https://script.google.com/macros/s/…/exec',`.
+3. **Commit changes**. After the Actions tab shows a green tick (a couple of minutes), the site reads the sheet: the yellow "dates being arranged" banner goes, and competitions come from your Competitions tab.
+
+**F. Test it once**
+1. In Competitions, add a test row: ID `TEST`, name "Test", a date next month, Entries close a week before, Platforms 4, Lifting starts 10:00, ends 15:00, Kettlebells `8x4, 12x4, 16x4`, Host email your own address, Host fee £1, Status `Open`.
+2. Wait 5 minutes (the website keeps its copy for 5 minutes), then on the website enter yourself, join the league, and send a named and an anonymous message from the contact page.
+3. Check the emails arrive and rows appear in Entries, Entry lifts, Members and Messages. Click the TEST row, then **Grassroots › Make flight list**, and open the sheet it shares.
+4. Delete the test rows from every tab, and the test flight-list sheet from Google Drive.
+
+**If you change the script later:** paste the new version, save, run `setup` once (it only adds missing headers and settings),
+then **Deploy › Manage deployments › pencil › Version: New version › Deploy**. The web address stays the same.
 
 ## Running a season
 

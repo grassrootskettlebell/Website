@@ -5,9 +5,12 @@
     var ul = el('ul', 'comp-list');
     list.forEach(function (c) {
       var li = el('li', 'comp' + (past ? ' past' : ''));
-      var d = new Date(c.date + 'T12:00:00');
-      var dt = el('div', 'comp-date'); dt.appendChild(el('b', null, d.getDate()));
-      dt.appendChild(el('span', null, d.toLocaleDateString('en-GB', { month: 'short' }) + ' ' + String(d.getFullYear()).slice(2)));
+      var dt = el('div', 'comp-date');
+      if (c.date) {
+        var d = new Date(c.date + 'T12:00:00');
+        dt.appendChild(el('b', null, d.getDate()));
+        dt.appendChild(el('span', null, d.toLocaleDateString('en-GB', { month: 'short' }) + ' ' + String(d.getFullYear()).slice(2)));
+      } else { dt.appendChild(el('b', 'tbc', 'TBC')); dt.appendChild(el('span', null, 'Date')); }
       li.appendChild(dt);
       var info = el('div');
       info.appendChild(el('h3', null, c.name));

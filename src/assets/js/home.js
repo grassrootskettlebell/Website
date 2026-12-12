@@ -3,7 +3,7 @@
   var G = window.GKL, el = G.el;
   G.data().then(function (d) {
     var today = new Date().toISOString().slice(0, 10);
-    var next = d.competitions.filter(function (c) { return c.date >= today && c.status !== 'Cancelled'; }).slice(0, 3);
+    var next = d.competitions.filter(function (c) { return G.upcoming(c) && c.status !== 'Cancelled'; }).slice(0, 3);
     var box = document.getElementById('next'); box.innerHTML = '';
     if (!next.length) box.appendChild(el('p', null, 'New dates are on their way. Check back soon, or follow us on Facebook.'));
     else box.appendChild(G.compList(next));

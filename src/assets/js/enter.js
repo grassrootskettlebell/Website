@@ -9,7 +9,7 @@
     season = +comp.date.slice(0, 4);
     $('comp-name').textContent = comp.name;
     document.title = 'Enter ' + comp.name + ' | Grassroots Kettlebell League';
-    $('comp-meta').textContent = G.date(comp.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + (comp.start ? ', lifting ' + comp.start + (comp.end ? '–' + comp.end : '') : '') +
+    $('comp-meta').textContent = (comp.date ? G.date(comp.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : 'Date to be confirmed') + (comp.start ? ', lifting ' + comp.start + (comp.end ? '–' + comp.end : '') : '') +
       '. ' + [comp.venue, comp.town].filter(Boolean).join(', ') + '. Hosted by ' + comp.host + '.' +
       (comp.open && comp.closes ? ' Entries close ' + G.date(comp.closes, { weekday: 'long', day: 'numeric', month: 'long' }) + '.' : '');
     if (!comp.open) {

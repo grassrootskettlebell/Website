@@ -222,3 +222,4 @@ fieldset.sub-set legend { font-size: 1.1rem; padding-top: 1rem; }
 .news-photo { margin: 0.75rem 0 1rem; }
 .lift-options label.is-off { opacity: 0.45; cursor: not-allowed; }
 .tabs[hidden] { display: none; }
+.comp-date b.tbc { font-size: 1.5rem; }

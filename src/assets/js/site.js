@@ -28,6 +28,8 @@
   GKL.param = function (k) { var m = location.search.match(new RegExp('[?&]' + k + '=([^&]+)')); return m ? decodeURIComponent(m[1]) : ''; };
   GKL.date = function (s, opts) { if (!s) return ''; var d = new Date(s.length === 10 ? s + 'T12:00:00' : s); return d.toLocaleDateString('en-GB', opts || { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }); };
   GKL.pts = function (n) { return (+n || 0).toLocaleString('en-GB', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); };
+  GKL.today = new Date().toISOString().slice(0, 10);
+  GKL.upcoming = function (c) { return c.tbc || !c.date || c.date >= GKL.today; };   // dates to be confirmed count as coming up
   GKL.bell = function (b) { return String(b).replace(/^2x/, '2 × '); };
 
   // League data: competitions, lifts, results and the league table
@@ -38,7 +40,7 @@
     loading = fetch(url, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (d) {
         if (!C.scriptUrl || d.sample) {
-          var note = GKL.el('p', 'sample-note', 'Preview: this page is showing sample data until the league’s Google Sheet is connected.');
+          var note = GKL.el('p', 'sample-note', 'Competition dates for the new season are being arranged. Entries open here once dates are confirmed.');
           var main = document.querySelector('main'); if (main) main.insertBefore(note, main.firstChild);
         }
         return d;
@@ -53,7 +55,7 @@
   };
   // Send a form to the Google Sheet. Plain text body, so the browser doesn't need a CORS pre-flight.
   GKL.send = function (payload) {
-    if (!C.scriptUrl) return Promise.reject(new Error('Entries open once the league’s Google Sheet is connected.'));
+    if (!C.scriptUrl) return Promise.reject(new Error('This opens soon. Please check back shortly.'));
     return fetch(C.scriptUrl, { method: 'POST', body: JSON.stringify(payload) })
       .then(function (r) { return r.json(); })
       .then(function (out) { if (!out || !out.ok) throw new Error((out && out.error) || 'Not saved'); return out; });
