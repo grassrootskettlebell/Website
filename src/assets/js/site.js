@@ -29,7 +29,7 @@
   GKL.date = function (s, opts) { if (!s) return ''; var d = new Date(s.length === 10 ? s + 'T12:00:00' : s); return d.toLocaleDateString('en-GB', opts || { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }); };
   GKL.pts = function (n) { return (+n || 0).toLocaleString('en-GB', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); };
   GKL.today = new Date().toISOString().slice(0, 10);
-  GKL.upcoming = function (c) { return c.tbc || !c.date || c.date >= GKL.today; };   // dates to be confirmed count as coming up
+  GKL.upcoming = function (c) { return c.tbc || !/^\d{4}-\d{2}-\d{2}$/.test(c.date || '') || c.date >= GKL.today; };   // dates to be confirmed count as coming up
   GKL.bell = function (b) { return String(b).replace(/^2x/, '2 × '); };
 
   // League data: competitions, lifts, results and the league table

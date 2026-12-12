@@ -21,6 +21,8 @@ account, through the script in `tools/grassroots-league.gs`.
 - **Membership reference**: what lifters put on the bank transfer (max 18 characters).
 - Check **Organiser email** is grassrootskettlebell@gmail.com. Leave the rest for now.
 
+Hover over a column heading in Competitions or Lifts for a tip on what to type. Dates are day/month/year (15/01/2027) and times are 24-hour (10:00), though 10am or 2:30pm work too. Don't change the heading text itself: the script relies on it.
+
 **C. Tidy the other tabs**
 - **Competitions** has an example row (WIN27). Delete the row, or overwrite it with a real competition and keep **Status** as `Planned` until the date is fixed.
 - **Lifts** has the eight lifts and their score factors. Check them.

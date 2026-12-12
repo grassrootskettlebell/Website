@@ -6,7 +6,7 @@
     list.forEach(function (c) {
       var li = el('li', 'comp' + (past ? ' past' : ''));
       var dt = el('div', 'comp-date');
-      if (c.date) {
+      if (c.date && !isNaN(new Date(c.date + 'T12:00:00'))) {
         var d = new Date(c.date + 'T12:00:00');
         dt.appendChild(el('b', null, d.getDate()));
         dt.appendChild(el('span', null, d.toLocaleDateString('en-GB', { month: 'short' }) + ' ' + String(d.getFullYear()).slice(2)));

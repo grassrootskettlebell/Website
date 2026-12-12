@@ -105,6 +105,8 @@ var COEF = { 2: 0.28, 4: 0.49, 6: 0.73, 8: 1.00, 10: 1.30, 12: 1.63, 14: 1.98, 1
 
 function setup() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
+  ss.setSpreadsheetLocale('en_GB');            // day/month/year dates
+  ss.setSpreadsheetTimeZone('Europe/London');
   Object.keys(TABS).forEach(function (name) {
     var sh = ss.getSheetByName(name) || ss.insertSheet(name);
     sh.getRange(1, 1, 1, TABS[name].length).setValues([TABS[name]]).setFontWeight('bold').setBackground('#e8f3e0');
@@ -126,6 +128,17 @@ function setup() {
       4, '10:00', '15:00', '12:30', 30, '8x4, 12x6, 16x6, 20x4, 24x4, 28x2, 32x2', '', '', 'Planned', 'Beginners very welcome. Kettlebells provided.']]);
   }
   var col = TABS['Competitions'].indexOf('Status') + 1;
+  Object.keys(NOTES).forEach(function (tab) {
+    var sh = ss.getSheetByName(tab);
+    Object.keys(NOTES[tab]).forEach(function (k) { var c = TABS[tab].indexOf(k); if (c >= 0) sh.getRange(1, c + 1).setNote(NOTES[tab][k]); });
+  });
+  ['Date', 'Entries close'].forEach(function (k) {
+    var r = comps.getRange(2, TABS['Competitions'].indexOf(k) + 1, 200, 1);
+    r.getValues().forEach(function (v, i) { var d = date_(v[0]); if (d && !(v[0] instanceof Date)) r.getCell(i + 1, 1).setValue(d); });   // turn typed text into real dates
+    r.setNumberFormat('dd/mm/yyyy').setDataValidation(SpreadsheetApp.newDataValidation().requireDate().setAllowInvalid(false)
+      .setHelpText('A date: day/month/year, e.g. 15/01/2027').build());
+  });
+  ['Lifting starts', 'Lifting ends', 'Break at'].forEach(function (k) { comps.getRange(2, TABS['Competitions'].indexOf(k) + 1, 200, 1).setNumberFormat('@'); });
   comps.getRange(2, col, 200, 1).setDataValidation(SpreadsheetApp.newDataValidation()
     .requireValueInList(['Planned', 'Open', 'Closed', 'Results published', 'Cancelled'], true).build());
   ss.getSheetByName('Members').getRange(2, TABS['Members'].indexOf('Paid') + 1, 1000, 1).insertCheckboxes();
@@ -162,9 +175,52 @@ function rows_(name) {
   var sh = book_().getSheetByName(name), h = TABS[name];
   if (sh.getLastRow() < 2) return [];
   return sh.getRange(2, 1, sh.getLastRow() - 1, h.length).getValues().map(function (r, i) {
-    var o = { _row: i + 2 }; h.forEach(function (k, j) { o[k] = r[j]; }); return o;
+    var o = { _row: i + 2 }; h.forEach(function (k, j) { o[k] = DATE_COLS[k] ? (date_(r[j]) || r[j]) : r[j]; }); return o;
   }).filter(function (o) { return String(o[h[0]]).trim() !== '' || String(o[h[1]]).trim() !== ''; });
 }
+// Dates typed as text (e.g. 15/01/27 in a sheet set to US dates) still work: day/month/year, or year-month-day
+var DATE_COLS = { 'Date': 1, 'Entries close': 1 };
+function date_(v) {
+  if (v instanceof Date) return v;
+  var t = String(v || '').trim(), m;
+  if ((m = t.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2}|\d{4})(?:\s+(\d{1,2})[:.](\d{2}))?$/)))
+    return new Date(m[3].length === 2 ? 2000 + +m[3] : +m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0));
+  if ((m = t.match(/^(\d{4})-(\d{2})-(\d{2})/))) return new Date(+m[1], +m[2] - 1, +m[3]);
+  return null;
+}
+
+// Tips that appear when you hover over a column heading (don't change the heading text itself: the script uses it)
+var NOTES = {
+  'Competitions': {
+    'ID': 'A short code, e.g. WIN27. Used in web links and entry numbers, so don\'t change it once entries open.',
+    'Date': 'Day/month/year, e.g. 15/01/2027.',
+    'Host email': 'Gets the flight list sheet, and lifters\' replies to their confirmation emails.',
+    'Host fee': 'As lifters should see it, e.g. £15.',
+    'Host bank details': 'How to pay the host, e.g. Account: Example KC, sort code 00-00-00, account 00000000. Only ever sent by email. Leave blank if there\'s a payment link.',
+    'Host payment link': 'Optional: the host\'s own payment page. Used instead of bank details.',
+    'Payment reference': 'What lifters put on the host fee transfer. Max 18 characters.',
+    'Entries close': 'Day/month/year, e.g. 08/01/2027. Entries close at the end of that day.',
+    'Platforms': 'How many lifters can lift at once.',
+    'Lifting starts': '24-hour time, e.g. 10:00.',
+    'Lifting ends': '24-hour time, e.g. 15:00. Sets how many lifts can be entered.',
+    'Break at': 'Optional, 24-hour time, e.g. 12:30.',
+    'Break minutes': 'Length of the break, e.g. 30.',
+    'Kettlebells': 'Weight x how many the host has, e.g. 8x4, 12x6, 16x6, 24x2. A pair counts as 2. Blank = no limit.',
+    'Max lifters': 'Optional cap on the number of lifters.',
+    'Lifts offered': 'Optional: lift codes from the Lifts tab, e.g. JM, SM, LM. Blank = all lifts.',
+    'Status': 'Planned: listed, entries not open. Open: taking entries. Closed. Results published: shows results. Cancelled.',
+    'Public notes': 'Shown on the website, e.g. Beginners very welcome.',
+    'Flight list sheet': 'Filled in by Grassroots > Make flight list.'
+  },
+  'Lifts': {
+    'Code': 'Short code, e.g. JM. Don\'t change it once entries are in.',
+    'Group': 'Lifters choose one lift from each group.',
+    'Kettlebells': 'Weights on offer, e.g. 8, 12, 16 or 2x12, 2x16.',
+    'Active': 'Yes or No.',
+    'Score factor': 'Points = reps x IKMF coefficient x this.'
+  }
+};
+
 function append_(name, list) {
   if (!list.length) return;
   var sh = book_().getSheetByName(name), h = TABS[name];
@@ -222,7 +278,11 @@ function compBells_(c, lift) {
 }
 function mins_(t) {
   if (t instanceof Date) return t.getHours() * 60 + t.getMinutes();
-  var m = String(t || '').match(/(\d{1,2})[:.](\d{2})/); return m ? (+m[1]) * 60 + (+m[2]) : null;
+  // 24-hour times (10:00, 14.30), and 12-hour ones too (10am, 2:30pm)
+  var m = String(t || '').trim().toLowerCase().match(/^(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?$/);
+  if (!m || (!m[2] && !m[3]) || +m[1] > (m[3] ? 12 : 23) || +(m[2] || 0) > 59) return null;
+  var hr = +m[1] % (m[3] ? 12 : 24) + (m[3] === 'pm' ? 12 : 0);
+  return hr * 60 + (+m[2] || 0);
 }
 function hhmm_(m) { return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2); }
 // How many flights fit between the start and end times, allowing for the break
