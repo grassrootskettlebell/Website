@@ -5,7 +5,15 @@
     document.querySelectorAll('[data-fee="annual"]').forEach(function (n) { n.textContent = d.annualFee; });
     document.querySelectorAll('[data-text]').forEach(function (n) { if (d[n.getAttribute('data-text')]) n.textContent = d[n.getAttribute('data-text')]; });
     var pt = $('points-text'), ct = $('coef-table');
-    if (pt && d.coef) pt.textContent = 'Your score for each set is IKMF points: your reps multiplied by the coefficient for your kettlebell, and doubled for double jerk and double long cycle. So 100 reps with a 16kg kettlebell scores ' + G.pts(100 * d.coef[16]) + ' points, and 100 reps of double jerk with two 16kg kettlebells scores ' + G.pts(200 * d.coef[16]) + '.';
+    var factor = function (code) { var l = (d.lifts || []).filter(function (x) { return x.code === code; })[0]; return l ? l.factor || 1 : 1; };
+    if (pt && d.coef) pt.textContent = 'Your score for each set is your reps, multiplied by the IKMF coefficient for your kettlebell weight, multiplied by your lift’s factor. So 100 reps of one arm jerk with 16kg scores ' +
+      G.pts(100 * d.coef[16] * factor('JS')) + ' points, and 100 reps of double jerk with two 16kg kettlebells scores ' + G.pts(100 * d.coef[16] * factor('JD')) + '.';
+    var ft = $('factor-table');
+    if (ft && d.lifts) {
+      var t2 = el('table'), tb2 = el('tbody');
+      d.lifts.forEach(function (l) { var tr = el('tr'); tr.appendChild(el('th', null, l.name)); tr.appendChild(el('td', 'num', '× ' + (l.factor || 1))); tb2.appendChild(tr); });
+      t2.appendChild(tb2); ft.innerHTML = ''; ft.appendChild(t2);
+    }
     if (ct && d.coef) {
       var t = el('table'), h = el('tr'), v = el('tr');
       h.appendChild(el('th', null, 'Kettlebell')); v.appendChild(el('th', null, 'Coefficient'));

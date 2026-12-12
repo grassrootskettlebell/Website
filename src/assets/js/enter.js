@@ -88,7 +88,11 @@
     var lab = el('label'), r = el('input'); r.type = 'radio'; r.name = name; r.value = value;
     lab.appendChild(r); lab.appendChild(document.createTextNode(text)); return lab;
   }
-  function variant(l, g) { var v = l.name.replace(new RegExp('^' + g + ',?\\s*', 'i'), ''); return v ? v.charAt(0).toUpperCase() + v.slice(1) : l.name; }
+  // Shorter labels under each lift's heading: "One arm jerk, multi-switch" becomes "One arm, multi-switch"
+  function variant(l, g) {
+    var v = l.name.replace(new RegExp('\\s*\\b' + g + '\\b', 'i'), '').replace(/^[,\s]+|[,\s]+$/g, '');
+    return v ? v.charAt(0).toUpperCase() + v.slice(1) : l.name;
+  }
   function chosen() { return groups.filter(function (g) { return g.code; }); }
 
   function update() {

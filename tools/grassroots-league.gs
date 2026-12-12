@@ -44,13 +44,13 @@ var TABS = {
     'Host fee', 'Host bank details', 'Host payment link', 'Payment reference', 'Entries close',
     'Platforms', 'Lifting starts', 'Lifting ends', 'Break at', 'Break minutes', 'Kettlebells', 'Max lifters',
     'Lifts offered', 'Status', 'Public notes', 'Flight list sheet'],
-  'Lifts': ['Code', 'Lift', 'Group', 'Minutes', 'Kettlebells', 'Order', 'Active'],
+  'Lifts': ['Code', 'Lift', 'Group', 'Minutes', 'Kettlebells', 'Order', 'Active', 'Score factor'],
   'Members': ['Received', 'Season', 'Name', 'Email', 'Club', 'Year of birth', 'Sex', 'Fee', 'Reference', 'Paid', 'Notes'],
   'Entries': ['Received', 'Entry ID', 'Comp ID', 'Competition', 'Name', 'Email', 'Mobile', 'Club', 'Sex', 'Year of birth',
     'Age', 'Level', 'Lifts', 'League membership', 'Represented England', 'Won Beginner before', 'Level check', 'Emergency contact', 'Emergency phone',
     'Parent or guardian', 'Photos OK', 'Notes'],
   'Entry lifts': ['Ref', 'Entry ID', 'Comp ID', 'Name', 'Email', 'Club', 'Sex', 'Age', 'Lift code', 'Lift', 'Kettlebell', 'Withdrawn', 'Level'],
-  'Results': ['Comp ID', 'Competition', 'Date', 'Ref', 'Name', 'Club', 'Sex', 'Lift', 'Kettlebell', 'Reps', 'Coefficient', 'Points', 'Category', 'Place', 'Imported', 'Level'],
+  'Results': ['Comp ID', 'Competition', 'Date', 'Ref', 'Name', 'Club', 'Sex', 'Lift', 'Kettlebell', 'Reps', 'Points per rep', 'Points', 'Category', 'Place', 'Imported', 'Level'],
   'Messages': ['Received', 'Topic', 'Competition', 'Anonymous', 'Name', 'Email', 'Message', 'Done'],
   'Host requests': ['Received', 'Club', 'Contact', 'Email', 'Phone', 'Dates', 'Venue and town', 'Platforms', 'Lifting starts', 'Lifting ends',
     'Break at', 'Break minutes', 'Kettlebells', 'Judges', 'Entry fee', 'Notes', 'Added as competition']
@@ -82,13 +82,17 @@ var DEFAULT_SETTINGS = [
 ];
 
 var SINGLES = '8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32', DOUBLES = '2x8, 2x10, 2x12, 2x14, 2x16, 2x18, 2x20, 2x22, 2x24';
+// Score factor: points = reps x IKMF coefficient for one kettlebell of that weight x the lift's score factor.
+// The league's own scale, set by the organiser. Change it in the Lifts tab, then Grassroots > Recalculate points.
 var DEFAULT_LIFTS = [
-  ['JS', 'One arm jerk', 'Jerk', 5, SINGLES, 1, 'Yes'],
-  ['JD', 'Double jerk', 'Jerk', 5, DOUBLES, 2, 'Yes'],
-  ['SS', 'Snatch, single switch', 'Snatch', 5, SINGLES, 3, 'Yes'],
-  ['SM', 'Snatch, multi-switch', 'Snatch', 5, SINGLES, 4, 'Yes'],
-  ['LS', 'One arm long cycle', 'Long cycle', 5, SINGLES, 5, 'Yes'],
-  ['LD', 'Double long cycle', 'Long cycle', 5, DOUBLES, 6, 'Yes']
+  ['JM', 'One arm jerk, multi-switch', 'Jerk', 5, SINGLES, 1, 'Yes', 1],
+  ['JS', 'One arm jerk, single switch', 'Jerk', 5, SINGLES, 2, 'Yes', 1.5],
+  ['JD', 'Double jerk', 'Jerk', 5, DOUBLES, 3, 'Yes', 3],
+  ['SM', 'Snatch, multi-switch', 'Snatch', 5, SINGLES, 4, 'Yes', 1],
+  ['SS', 'Snatch, single switch', 'Snatch', 5, SINGLES, 5, 'Yes', 2],
+  ['LM', 'One arm long cycle, multi-switch', 'Long cycle', 5, SINGLES, 6, 'Yes', 1.5],
+  ['LS', 'One arm long cycle, single switch', 'Long cycle', 5, SINGLES, 7, 'Yes', 2.5],
+  ['LD', 'Double long cycle', 'Long cycle', 5, DOUBLES, 8, 'Yes', 5]
 ];
 
 // IKMF kettlebell coefficients: points = reps x coefficient. Two-kettlebell lifts score double (unlike IKMF).
@@ -110,7 +114,7 @@ function setup() {
     set.getRange(2, 2, DEFAULT_SETTINGS.length, 2).setWrap(true);
   }
   var lifts = ss.getSheetByName('Lifts');
-  if (lifts.getLastRow() < 2) lifts.getRange(2, 1, DEFAULT_LIFTS.length, 7).setValues(DEFAULT_LIFTS);
+  if (lifts.getLastRow() < 2) lifts.getRange(2, 1, DEFAULT_LIFTS.length, 8).setValues(DEFAULT_LIFTS);
   var comps = ss.getSheetByName('Competitions');
   if (comps.getLastRow() < 2) {
     comps.getRange(2, 1, 1, 23).setValues([['WIN27', 'Winchester Grassroots', new Date(2027, 2, 13), 'Example venue, Example Road',
@@ -187,7 +191,8 @@ function lifts_() {
     .sort(function (a, b) { return (+a['Order'] || 0) - (+b['Order'] || 0); })
     .map(function (l) {
       return { code: String(l['Code']).trim(), name: String(l['Lift']).trim(), group: String(l['Group'] || l['Lift']).trim(),
-               minutes: +l['Minutes'] || 5, bells: String(l['Kettlebells']).split(/\s*,\s*/).filter(String).map(bell_) };
+               minutes: +l['Minutes'] || 5, bells: String(l['Kettlebells']).split(/\s*,\s*/).filter(String).map(bell_),
+               factor: factor_(l['Score factor'], l['Kettlebells']) };
     });
 }
 function bell_(b) { b = String(b).replace(/\s+/g, '').replace(/kg$/i, ''); return /^2x/i.test(b) ? '2x' + b.slice(2) + 'kg' : b + 'kg'; }
@@ -234,11 +239,18 @@ function liftsEntered_(id) {
 }
 function levels_(S) { return String(S['Levels'] || 'Beginner, Intermediate, Advanced').split(/\s*,\s*/).filter(String); }
 function round2_(x) { return Math.round(x * 100) / 100; }
-function points_(reps, bell) {
-  var need = bellNeed_(bell); if (!need || !(reps > 0)) return { coef: need ? (COEF[need.kg] || need.kg / 8) : '', points: 0 };
-  var coef = COEF[need.kg] || need.kg / 8;     // lighter than 8kg isn't in the IKMF table: scaled from 8kg = 1.00
-  return { coef: coef, points: round2_(reps * coef * need.n) };
+// A lift's score factor; if left blank, 2.5 for two-kettlebell lifts and 1 otherwise
+function factor_(v, bells) { return +v > 0 ? +v : (/2x/i.test(String(bells)) ? 2.5 : 1); }
+// Points per rep: the IKMF coefficient for one kettlebell of that weight, times the lift's score factor
+function perRep_(bell, factor) {
+  var need = bellNeed_(bell); if (!need) return 0;
+  return round2_((COEF[need.kg] || need.kg / 8) * (factor || need.n));   // lighter than 8kg isn't in the IKMF table: scaled from 8kg = 1.00
 }
+function points_(reps, bell, factor) {
+  var per = perRep_(bell, factor);
+  return { coef: per, points: reps > 0 ? round2_(reps * per) : 0 };
+}
+function factorOf_() { var f = {}; lifts_().forEach(function (l) { f[l.name] = l.factor; f[l.code] = l.factor; }); return f; }
 
 function clean_(v, max) {
   var s = String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max || 300);
@@ -665,12 +677,12 @@ function options_(c, S) {
 }
 
 function liftItems_(id) {
-  var order = {}, mins = {}, lv = levels_(settings_());
+  var order = {}, mins = {}, lv = levels_(settings_()), fac = factorOf_();
   lifts_().forEach(function (l, i) { order[l.code] = i; mins[l.code] = l.minutes; });
   return rows_('Entry lifts').filter(function (l) { return String(l['Comp ID']) === id && l['Withdrawn'] !== true; }).map(function (l) {
     return { ref: String(l['Ref']), who: String(l['Email']).toLowerCase().trim() + '|' + key_(l['Name']), name: String(l['Name']), club: String(l['Club']),
              sex: String(l['Sex']), age: l['Age'] === '' ? '' : +l['Age'], code: String(l['Lift code']), lift: String(l['Lift']),
-             order: order[l['Lift code']] || 0, bell: String(l['Kettlebell']), minutes: mins[l['Lift code']] || 5, level: String(l['Level'] || ''), levelIdx: lv.indexOf(String(l['Level'])) };
+             order: order[l['Lift code']] || 0, factor: fac[l['Lift code']], bell: String(l['Kettlebell']), minutes: mins[l['Lift code']] || 5, level: String(l['Level'] || ''), levelIdx: lv.indexOf(String(l['Level'])) };
   });
 }
 
@@ -701,7 +713,7 @@ function hostSheet_(c) {
 }
 
 function row_(it, plan, late) {
-  var b = bellNeed_(it.bell), coef = b ? (COEF[b.kg] || b.kg / 8) * b.n : 0;
+  var coef = perRep_(it.bell, it.factor);
   return [it.ref, it.flight, it.platform, hhmm_(plan.times[it.flight]), it.name, it.club, it.sex, it.lift, String(it.bell).replace('2x', '2 × '),
           plan.judges[it.flight + '|' + it.platform] || '', false, false, '', coef, late ? 'Late entry' : '', it.level || ''];
 }
@@ -897,12 +909,12 @@ function importResults_(c) {
   return 'Imported ' + lifted + ' results (' + (res.length - lifted) + ' with no reps) for ' + c['Name'] + '.\n\nCheck them on the Results tab, then set Status to "Results published" to show them on the website.';
 }
 
-// IKMF points (reps x kettlebell coefficient, doubled for two kettlebells); places by points within each lift and sex
+// Points: reps x IKMF coefficient x the lift's score factor; places by points within each lift, sex and level
 function score_(res) {
-  var cats = {};
+  var cats = {}, fac = factorOf_();
   res.forEach(function (r) {
-    var pts = points_(r['Reps'] === '' ? 0 : +r['Reps'], r._bell || String(r['Kettlebell']).replace('2 × ', '2x'));
-    r['Coefficient'] = pts.coef; r['Points'] = pts.points;
+    var pts = points_(r['Reps'] === '' ? 0 : +r['Reps'], r._bell || String(r['Kettlebell']).replace('2 × ', '2x'), fac[r['Lift']]);
+    r['Points per rep'] = pts.coef; r['Points'] = pts.points;
     r['Category'] = r['Lift'] + ', ' + r['Sex'] + (r['Level'] ? ', ' + r['Level'] : '');
     (cats[r['Category']] = cats[r['Category']] || []).push(r);
   });
@@ -921,7 +933,7 @@ function menuRecalculate() {
   Object.keys(byComp).forEach(function (k) { score_(byComp[k]); });
   var sh = book_().getSheetByName('Results'), h = TABS['Results'];
   rs.forEach(function (r) {
-    sh.getRange(r._row, h.indexOf('Coefficient') + 1, 1, 4).setValues([[r['Coefficient'], r['Points'], r['Category'], r['Place']]]);
+    sh.getRange(r._row, h.indexOf('Points per rep') + 1, 1, 4).setValues([[r['Points per rep'], r['Points'], r['Category'], r['Place']]]);
   });
   CacheService.getScriptCache().remove('public');
   SpreadsheetApp.getUi().alert('Points and places recalculated.');

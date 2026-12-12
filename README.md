@@ -40,7 +40,10 @@ the host listed (a pair counts as two). Each lifter judges on their own platform
 are at least four flights apart (rest, judge, rest). The rotation wraps round: the lifters in the last two flights judge
 flights 1 and 2, so everyone judges once per lift. Under-16s don't judge; the sheet says "Host judge" wherever a gap needs covering. The break goes at the host's chosen time, or halfway on a long day.
 
-**Scoring.** IKMF points: reps × the IKMF coefficient for the kettlebell, doubled for double jerk and double long cycle. Places at each
+**Scoring.** Points = reps × the IKMF coefficient for one kettlebell of that weight × the lift's **Score factor** (Lifts tab).
+Factors: one arm jerk 1 (multi-switch) or 1.5 (single switch), double jerk 3; snatch 1 (multi-switch) or 2 (single switch);
+one arm long cycle 1.5 (multi-switch) or 2.5 (single switch), double long cycle 5. Change a factor in the Lifts tab,
+then Grassroots › Recalculate points. Places at each
 competition are by points within each lift, level and sex. The league tables (one per level, women and men) add up each lifter's points,
 optionally just their best few competitions (Settings); the club table adds up every member's points.
 

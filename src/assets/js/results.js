@@ -67,6 +67,6 @@
       });
     });
     t.appendChild(tb); wrap.appendChild(t); box.appendChild(wrap);
-    box.appendChild(el('p', 'small muted', 'Points are reps × the IKMF coefficient for the kettlebell, doubled for double jerk and double long cycle. Places are by points within each level, whatever the kettlebell weight.'));
+    box.appendChild(el('p', 'small muted', 'Points are reps × the IKMF coefficient for the kettlebell × the lift’s factor (see the guide for lifters). Places are by points within each level, whatever the kettlebell weight.'));
   }
 })();
