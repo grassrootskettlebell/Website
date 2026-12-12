@@ -464,7 +464,7 @@ function beginnerWin_(email, name, beginner) {
 
 function member_(p) {
   var S = settings_(), season = +p.season || new Date().getFullYear();
-  if (needs_(p, ['name', 'email', 'club', 'sex', 'born']).length) return { ok: false, error: 'Some details are missing. Please check the form.' };
+  if (needs_(p, ['name', 'email', 'club', 'sex']).length) return { ok: false, error: 'Some details are missing. Please check the form.' };
   if (!emailOk_(p.email)) return { ok: false, error: 'Please check your email address.' };
   var have = findMember_(p.email, season);
   var pay = membershipPayment_(S, season);

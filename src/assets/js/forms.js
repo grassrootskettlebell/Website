@@ -78,7 +78,7 @@
   }
   wire('join', '', function () {
     return { action: 'member', website: $('website').value, name: $('name').value.trim(), club: $('club').value.trim(), email: $('email').value.trim(),
-             season: +$('season').value, sex: $('sex').value, born: +$('born').value };
+             season: +$('season').value, sex: $('sex').value };
   }, function (box, out) {
     box.appendChild(el('h2', null, out.already ? 'You’re already a member' : 'Welcome to the league'));
     box.appendChild(el('p', null, out.already ? 'You’re already registered for this season. In case you still need to pay:' : 'Thanks for joining. Here’s how to pay; it’s in your email too.'));
