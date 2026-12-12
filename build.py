@@ -15,6 +15,8 @@ import html, pathlib, re, shutil, sys
 from datetime import date
 
 ROOT = pathlib.Path(__file__).parent
+SITE_URL = 'https://grassrootskettlebells.co.uk/'   # the site's address, used for the sitemap and search engines
+NOT_IN_SITEMAP = {'enter.html'}                      # pages that only work from a link (enter.html?c=...)
 SRC, CONTENT, OUT = ROOT / 'src', ROOT / 'content', ROOT / '_site'
 PHOTO_DIR = CONTENT / 'photos'
 NEWS_DIR = CONTENT / 'news'
@@ -147,7 +149,7 @@ def build():
     head = (SRC / 'partials' / 'head.html').read_text(encoding='utf-8')
     foot = (SRC / 'partials' / 'foot.html').read_text(encoding='utf-8')
     nav = '\n'.join(f'        <li><a href="{h}">{n}</a></li>' for h, n in NAV)
-    count = 0
+    count, pages = 0, []
     for f in sorted((SRC / 'pages').glob('*.html')):
         t = f.read_text(encoding='utf-8')
         m = re.match(r'<!--\s*title:(.*?)\n\s*desc:(.*?)\n(?:\s*scripts:(.*?)\n)?\s*-->\n', t, re.S)
@@ -160,10 +162,18 @@ def build():
         body = re.sub(r'\{\{news:(\d+)\}\}', lambda x: news_cards(posts, int(x.group(1))), body)
         body = body.replace('{{news}}', news_full(posts))
         sc = '\n'.join(f'<script src="assets/js/{s}"></script>' for s in scripts)
-        page = head.replace('{title}', esc(title)).replace('{desc}', esc(desc)).replace('{nav}', nav) + body + foot.replace('{scripts}', sc)
+        canonical = SITE_URL + ('' if f.name == 'index.html' else f.name)
+        page = head.replace('{title}', esc(title)).replace('{desc}', esc(desc)).replace('{canonical}', canonical).replace('{nav}', nav) + body + foot.replace('{scripts}', sc)
+        if f.name not in NOT_IN_SITEMAP:
+            pages.append(canonical)
         (OUT / f.name).write_text(page, encoding='utf-8')
         count += 1
     (OUT / '.nojekyll').write_text('')
+    # A sitemap and robots.txt, so search engines find every page (submit sitemap.xml in Google Search Console)
+    today = date.today().isoformat()
+    (OUT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + ''.join(f'  <url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n' for u in pages) + '</urlset>\n', encoding='utf-8')
+    (OUT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\n', encoding='utf-8')
     for w in warnings:
         print('WARNING:', w)
     print(f'Built {count} pages, {sum(len(st["photos"]) for st in sets.values())} photos in {len(sets)} sets, {len(posts)} news posts into {OUT}')

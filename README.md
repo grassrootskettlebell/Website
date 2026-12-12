@@ -89,5 +89,5 @@ optionally just their best few competitions (Settings); the club table adds up e
 - `content/`: rotating photos and news (see `content/README.md`).
 - `src/assets/js/config.js`: the web app URL, email and Facebook link.
 - `src/assets/js/sample-data.json`: example data shown until the sheet is connected.
-- `build.py` and `.github/workflows/deploy.yml`: build and publish the site.
+- `build.py` and `.github/workflows/deploy.yml`: build and publish the site. The build also makes `sitemap.xml` and `robots.txt` for search engines; if the domain ever changes, update `SITE_URL` at the top of `build.py`.
 - `tools/grassroots-league.gs`: the Google Apps Script. It isn't used by the website directly; it's kept here so there's a copy.
