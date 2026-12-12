@@ -17,7 +17,7 @@
     if (ct && d.coef) {
       var t = el('table'), h = el('tr'), v = el('tr');
       h.appendChild(el('th', null, 'Kettlebell')); v.appendChild(el('th', null, 'Coefficient'));
-      Object.keys(d.coef).map(Number).filter(function (k) { return k <= 32; }).sort(function (a, b) { return a - b; }).forEach(function (k) { h.appendChild(el('td', 'num', k + 'kg')); v.appendChild(el('td', 'num', d.coef[k].toFixed(2))); });
+      Object.keys(d.coef).map(Number).sort(function (a, b) { return a - b; }).forEach(function (k) { h.appendChild(el('td', 'num', k + 'kg')); v.appendChild(el('td', 'num', d.coef[k].toFixed(2))); });
       t.appendChild(h); t.appendChild(v); ct.innerHTML = ''; ct.appendChild(t);
     }
     var cc = $('c-comp');
@@ -89,7 +89,7 @@
     return Array.prototype.map.call(document.querySelectorAll('[data-kg]'), function (i) { return +i.value > 0 ? i.getAttribute('data-kg') + 'x' + (+i.value) : ''; }).filter(String).join(', ');
   }
   var grid = $('h-bells');
-  if (grid) [8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32].forEach(function (kg) {
+  if (grid) [8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46, 48].forEach(function (kg) {
     var f = el('div', 'field'), l = el('label', null, kg + 'kg'), i = el('input'); i.type = 'number'; i.min = 0; i.max = 40; i.inputMode = 'numeric';
     i.id = 'kg-' + kg; l.htmlFor = i.id; i.setAttribute('data-kg', kg); i.placeholder = '0'; f.appendChild(l); f.appendChild(i); grid.appendChild(f);
   });

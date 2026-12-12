@@ -81,7 +81,8 @@ var DEFAULT_SETTINGS = [
   ['Break before Beginner again (days)', '365', 'A Beginner winner can enter Beginner again after this long without a Grassroots result.']
 ];
 
-var SINGLES = '8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32', DOUBLES = '2x8, 2x10, 2x12, 2x14, 2x16, 2x18, 2x20, 2x22, 2x24';
+var SINGLES = '8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46, 48';
+var DOUBLES = '2x8, 2x10, 2x12, 2x14, 2x16, 2x18, 2x20, 2x22, 2x24, 2x26, 2x28, 2x30, 2x32, 2x34, 2x36, 2x38, 2x40, 2x42, 2x44, 2x46, 2x48';
 // Score factor: points = reps x IKMF coefficient for one kettlebell of that weight x the lift's score factor.
 // The league's own scale, set by the organiser. Change it in the Lifts tab, then Grassroots > Recalculate points.
 var DEFAULT_LIFTS = [
@@ -96,7 +97,9 @@ var DEFAULT_LIFTS = [
 ];
 
 // IKMF kettlebell coefficients: points = reps x coefficient. Two-kettlebell lifts score double (unlike IKMF).
-var COEF = { 8: 1.00, 10: 1.30, 12: 1.63, 14: 1.98, 16: 2.37, 18: 2.77, 20: 3.22, 22: 3.69, 24: 4.20, 26: 4.74, 28: 5.32, 30: 5.95, 32: 6.62, 34: 7.33, 36: 8.10, 38: 8.91, 40: 9.78 };
+// 8-40kg are the IKMF's figures. The IKMF table stops at 40kg, so 42-48kg carry on its pattern (each 2kg step adds about 0.05 more than the last).
+var COEF = { 8: 1.00, 10: 1.30, 12: 1.63, 14: 1.98, 16: 2.37, 18: 2.77, 20: 3.22, 22: 3.69, 24: 4.20, 26: 4.74, 28: 5.32, 30: 5.95, 32: 6.62, 34: 7.33, 36: 8.10, 38: 8.91, 40: 9.78,
+             42: 10.70, 44: 11.67, 46: 12.69, 48: 13.76 };
 
 // ---------------------------------------------------------------- setup and menu
 
